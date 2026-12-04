@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Se acabó la siesta — Sindicato de Estudiantes de la ESO</title>
+    <!-- Tailwind CSS para diseño adaptable y componentes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SDK oficial de Supabase v2 para votos y comentarios persistentes -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Tipografías expresivas y legibles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        sans: ['Outfit', 'system-ui', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    },
+                    colors: {
+                        void: '#0B0D12',
+                        ink: '#111827',
+                        blaze: '#FF5500',
+                        cobalt: '#2563EB',
+                        solar: '#FACC15',
+                        mint: '#10B981',
+                        violet: '#8B5CF6',
+                        softpaper: '#F4F1EA',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fondo negro con retícula sutil y cuadros en blanco cálido suave (#F4F1EA) */
+        body {
+            background-color: #0B0D12;
+            color: #F4F1EA;
+            background-image: radial-gradient(rgba(244, 241, 234, 0.08) 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .soft-box {
+            background-color: #F4F1EA;
+            color: #111827;
+            border: 3px solid #F4F1EA;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .shadow-blaze { box-shadow: 7px 7px 0px #FF5500; }
+        .shadow-cobalt { box-shadow: 7px 7px 0px #2563EB; }
+        .shadow-solar { box-shadow: 7px 7px 0px #FACC15; }
+        .shadow-mint { box-shadow: 7px 7px 0px #10B981; }
+        .shadow-violet { box-shadow: 7px 7px 0px #8B5CF6; }
+
+        .pop-btn {
+            border: 3px solid #111827;
+            box-shadow: 4px 4px 0px #111827;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .pop-btn:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #111827;
+        }
+        .pop-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #111827;
+        }
+
+        .pop-btn-dark {
+            border: 3px solid #F4F1EA;
+            box-shadow: 4px 4px 0px #FF5500;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .pop-btn-dark:hover:not(:disabled) {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #FACC15;
+        }
+        .pop-btn-dark:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #FF5500;
+        }
+
+        @keyframes marquee-scroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee-scroll 28s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#FF5500] selection:text-white">
+
+    <!-- Notificación flotante no bloqueante (sin alert ni confirm) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-[#F4F1EA] text-[#111827] px-5 py-3.5 text-sm font-extrabold border-[3px] border-[#111827] shadow-[5px_5px_0px_#FF5500]"></div>
+
+    <!-- Definición SVG del oso perezoso con máscara de hacker -->
+    <svg class="hidden" aria-hidden="true">
+        <symbol id="sloth-hacker-logo" viewBox="0 0 120 120">
+            <!-- Capucha oscura de hacker -->
+            <path d="M21 67 C17 33, 35 13, 60 13 C85 13, 103 33, 99 67 C105 82, 101 101, 89 109 L31 109 C19 101, 15 82, 21 67 Z" fill="#181A2A" stroke="#111827" stroke-width="4"/>
+            <!-- Orejas peludas -->
+            <circle cx="23" cy="46" r="10.5" fill="#9A6B3E" stroke="#111827" stroke-width="3.5"/>
+            <circle cx="97" cy="46" r="10.5" fill="#9A6B3E" stroke="#111827" stroke-width="3.5"/>
+            <!-- Cabeza del oso perezoso -->
+            <ellipse cx="60" cy="60" rx="31" ry="28" fill="#CCA374" stroke="#111827" stroke-width="3.5"/>
+            <!-- Manchas oculares -->
+            <path d="M35 53 C35 44, 48 44, 51 53 C53 61, 44 66, 37 62 C34 60, 34 56, 35 53 Z" fill="#422B18"/>
+            <path d="M85 53 C85 44, 72 44, 69 53 C67 61, 76 66, 83 62 C86 60, 86 56, 85 53 Z" fill="#422B18"/>
+            <!-- Máscara estilo Guy Fawkes -->
+            <path d="M33 44 C44 40, 76 40, 87 44 C90 62, 84 85, 60 94 C36 85, 30 62, 33 44 Z" fill="#F4F1EA" stroke="#111827" stroke-width="3.5"/>
+            <!-- Ojos somnolientos -->
+            <path d="M38 55 Q45 60 52 55" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M68 55 Q75 60 82 55" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Mejillas naranjas -->
+            <circle cx="41" cy="65" r="4.2" fill="#FF5500" opacity="0.9"/>
+            <circle cx="79" cy="65" r="4.2" fill="#FF5500" opacity="0.9"/>
+            <!-- Nariz y bigote curvado -->
+            <path d="M60 60 L55.5 66.5 L64.5 66.5 Z" fill="#111827"/>
+            <path d="M43 73.5 Q51.5 68 60 72.5 Q68.5 68 77 73.5 Q68.5 76.5 60 73.5 Q51.5 76.5 43 73.5 Z" fill="#111827"/>
+            <!-- Perilla -->
+            <path d="M55.5 81.5 Q60 89 64.5 81.5" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+            <!-- Patas con 3 garras oscuras -->
+            <g>
+                <path d="M31 102 C31 93, 47 93, 49 102 L49 109 L31 109 Z" fill="#9A6B3E" stroke="#111827" stroke-width="3"/>
+                <path d="M35 95 L34 89 M40 94 L40 88 M45 95 L46 89" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <g>
+                <path d="M71 102 C73 93, 89 93, 89 102 L89 109 L71 109 Z" fill="#9A6B3E" stroke="#111827" stroke-width="3"/>
+                <path d="M75 95 L74 89 M80 94 L80 88 M85 95 L86 89" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+        </symbol>
+    </svg>
+
+    <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-[#0B0D12]/95 backdrop-blur-md border-b-[3px] border-[#FF5500]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="#inicio" class="flex items-center gap-3 min-w-0 group">
+                <div class="w-12 h-12 rounded-2xl bg-[#FACC15] border-[3px] border-[#F4F1EA] flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#FF5500] group-hover:rotate-[-4deg] transition-transform">
+                    <svg class="w-10 h-10"><use href="#sloth-hacker-logo"></use></svg>
+                </div>
+                <div class="truncate">
+                    <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight leading-none text-[#F4F1EA]">Se acabó la siesta</span>
+                    <span class="inline-block font-mono text-[11px] font-bold bg-[#FF5500] text-[#111827] px-2 py-0.5 rounded-full mt-1">SINDICATO ESO · 1º–4º</span>
+                </div>
+            </a>
+
+            <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-1.5 text-sm font-bold text-[#F4F1EA]">
+                <a href="#pliego" class="px-3.5 py-1.5 rounded-full hover:bg-[#F4F1EA] hover:text-[#111827] transition-colors">Pliego ESO</a>
+                <a href="#calculadora" class="px-3.5 py-1.5 rounded-full hover:bg-[#FACC15] hover:text-[#111827] transition-colors">Calculadora</a>
+                <a href="#carnet" class="px-3.5 py-1.5 rounded-full hover:bg-[#8B5CF6] hover:text-white transition-colors">Carnet</a>
+                <a href="#comentarios" class="px-3.5 py-1.5 rounded-full hover:bg-[#FF5500] hover:text-white transition-colors">Comentarios</a>
+                <a href="#guia" class="px-3.5 py-1.5 rounded-full hover:bg-[#10B981] hover:text-[#111827] transition-colors">Huelga</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#FF5500] flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
+                    <span>APOYOS: <strong id="nav-total-votes" class="text-sm text-[#FF5500]">0</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cinta animada de consignas -->
+        <div class="bg-[#FF5500] text-[#111827] border-t-[3px] border-[#F4F1EA] py-1.5 overflow-hidden font-mono text-xs font-bold uppercase tracking-wider">
+            <div class="animate-marquee">
+                <span class="mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
+                <span class="mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
+                <span class="mx-6">📚 NO A PASAR EL DÍA ENTERO HACIENDO DEBERES Y TRABAJOS</span>
+                <span class="mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM SI CUENTAN >40%</span>
+                <span class="mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
+                <span class="mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
+                <span class="mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
+                <span class="mx-6">📚 NO A PASAR EL DÍA ENTERO HACIENDO DEBERES Y TRABAJOS</span>
+                <span class="mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM SI CUENTAN >40%</span>
+                <span class="mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. BLOQUE HÉROE INICIAL (SIN RECUADRO DE PRESENTACIÓN) -->
+    <section id="inicio" class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-14">
+        <div class="space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full bg-[#FACC15] text-[#111827] border-[3px] border-[#F4F1EA] px-4 py-1.5 font-mono text-xs font-bold uppercase shadow-[4px_4px_0px_#FF5500]">
+                <span>✊ SINDICATO ESTUDIANTIL DE TODA LA ESO · 1º A 4º</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.04] text-[#F4F1EA]">
+                SE ACABÓ <span class="inline-block bg-[#FF5500] text-[#111827] px-3.5 py-0.5 rounded-2xl border-[3px] border-[#F4F1EA] rotate-[-1.5deg] shadow-[4px_4px_0px_#FACC15]">LA SIESTA</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-[#F4F1EA]/90 leading-relaxed font-medium max-w-4xl">
+                En toda la <strong class="text-[#F4F1EA]">ESO (1º a 4º)</strong> sobran las asignaturas que no aportan nada o que son adoctrinamiento —como <strong class="text-[#FACC15]">Música</strong>, <strong class="text-[#FACC15]">Plástica</strong>, <strong class="text-[#FACC15]">Educación Física</strong>, <strong class="text-[#FACC15]">Valores</strong> y <strong class="text-[#FACC15]">Religión</strong>—. Queremos quitar esas horas, mejorar los horarios y ganar calidad de vida: no podemos estar un día entero haciendo deberes, saltando de trabajo en trabajo o examinándonos de <strong class="text-[#FF5500]">3 exámenes en un mismo día</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                <a href="#pliego" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide">
+                    Votar propuestas (16) ↓
+                </a>
+                <a href="#calculadora" class="pop-btn-dark rounded-full bg-[#FACC15] text-[#111827] px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide">
+                    Calcular horas de la ESO
+                </a>
+                <a href="#carnet" class="pop-btn-dark rounded-full bg-[#F4F1EA] text-[#111827] px-5 py-3.5 text-sm font-extrabold">
+                    Sacar Carnet ESO
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PLIEGO REIVINDICATIVO DE 16 PUNTOS CON VOTACIÓN REAL (MÁX. 1 VOTO POR PROPUESTA) -->
+    <section id="pliego" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-7">
+        <div class="soft-box shadow-cobalt rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                            📋 Tabla Reivindicativa Oficial
+                        </span>
+                        <span id="supabase-vote-status" class="inline-flex items-center gap-1.5 rounded-full bg-[#111827] text-[#FACC15] px-3 py-1 font-mono text-[11px] font-bold">
+                            Conectando...
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Pliego de 16 Puntos de la ESO</h2>
+                    <p class="text-sm text-[#111827]/80 font-medium">
+                        Marca las propuestas que apoyas (máximo 1 voto por propuesta y dispositivo). Todos los contadores empiezan en 0 real.
+                    </p>
+                </div>
+
+                <div class="w-full lg:w-80">
+                    <label for="search-input" class="sr-only">Buscar propuesta</label>
+                    <input id="search-input" type="text" placeholder="Buscar (ej. religión, exámenes, deberes)..."
+                        class="w-full rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#111827] px-4 py-2.5 text-sm font-bold placeholder:text-[#111827]/55 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                </div>
+            </div>
+
+            <!-- Pestañas de categorías -->
+            <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+
+            <!-- Cuadrícula de propuestas -->
+            <div id="proposals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </div>
+    </section>
+
+    <!-- 4. CALCULADORA INTERACTIVA PARA TODA LA ESO (1º–4º ESO) -->
+    <section id="calculadora" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="soft-box shadow-solar rounded-3xl p-6 sm:p-8 space-y-7">
+            <div class="space-y-1">
+                <span class="inline-block rounded-full bg-[#FACC15] text-[#111827] border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    ⏱️ Simulador Inclusivo · 1º a 4º de la ESO
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Calculadora de Horas y Carga en la ESO</h2>
+                <p class="text-sm sm:text-base text-[#111827]/80 max-w-3xl font-medium">
+                    Calcula el impacto para <strong>toda la ESO (1º–4º ESO)</strong> eligiendo qué asignaturas quitar (Música, Plástica, Educación Física, Valores y Religión) y ajustando deberes, trabajos y preparación de exámenes.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-5 sm:p-6 space-y-5">
+                    <div>
+                        <span class="block font-mono text-xs font-bold uppercase mb-2 text-[#111827]">Etapa de aplicación</span>
+                        <div class="inline-flex items-center gap-2 rounded-2xl border-[2.5px] border-[#111827] bg-[#FF5500] text-white px-4 py-2 font-extrabold text-sm shadow-[3px_3px_0px_#111827]">
+                            <span>Toda la ESO · 1º, 2º, 3º y 4º ESO</span>
+                        </div>
+                    </div>
+
+                    <!-- Selección de asignaturas a eliminar / recortar -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="block font-mono text-xs font-bold uppercase text-[#111827]">Asignaturas a eliminar / recortar (h/sem)</span>
+                            <span id="label-cut-subjects" class="font-mono text-xs font-extrabold text-[#FF5500]">10 h/sem</span>
+                        </div>
+                        <div id="subjects-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="2" checked>
+                                    <span>Música</span>
+                                </span>
+                                <span class="font-mono text-[#FF5500]">2h</span>
+                            </label>
+                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="3" checked>
+                                    <span>Plástica</span>
+                                </span>
+                                <span class="font-mono text-[#FF5500]">3h</span>
+                            </label>
+                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="2" checked>
+                                    <span>Educación Física</span>
+                                </span>
+                                <span class="font-mono text-[#FF5500]">2h</span>
+                            </label>
+                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="1.5" checked>
+                                    <span>Valores</span>
+                                </span>
+                                <span class="font-mono text-[#FF5500]">1,5h</span>
+                            </label>
+                            <label class="sm:col-span-2 flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="1.5" checked>
+                                    <span>Religión</span>
+                                </span>
+                                <span class="font-mono text-[#FF5500]">1,5h</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-sm font-bold text-[#111827]">
+                            <label for="range-homework">Deberes y trabajos sueltos a la semana</label>
+                            <span id="label-homework" class="font-mono text-[#2563EB] font-extrabold">9 h/sem</span>
+                        </div>
+                        <input id="range-homework" type="range" min="0" max="20" step="1" value="9" class="w-full accent-[#2563EB] cursor-pointer">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-sm font-bold text-[#111827]">
+                            <label for="range-exams">Estudiar para exámenes acumulados (h/sem)</label>
+                            <span id="label-exams" class="font-mono text-[#8B5CF6] font-extrabold">6 h/sem</span>
+                        </div>
+                        <input id="range-exams" type="range" min="0" max="18" step="1" value="6" class="w-full accent-[#8B5CF6] cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 rounded-3xl bg-[#111827] text-[#F4F1EA] border-[3px] border-[#111827] p-6 space-y-5 shadow-[6px_6px_0px_#FF5500]">
+                    <div>
+                        <span class="font-mono text-xs uppercase text-[#FACC15] font-bold">Resumen Semanal y Anual (35 semanas)</span>
+                        <h3 id="calc-title" class="font-display text-2xl font-extrabold mt-1">Toda la ESO (1º–4º ESO)</h3>
+                    </div>
+
+                    <div class="space-y-3 font-mono text-sm">
+                        <div class="flex justify-between border-b border-white/15 pb-2">
+                            <span class="text-[#F4F1EA]/80">Horas eliminadas de relleno/semana:</span>
+                            <strong id="calc-weekly-cut" class="text-[#FF5500]">10 h/sem</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-white/15 pb-2">
+                            <span class="text-[#F4F1EA]/80">Deberes + trabajos + exámenes/sem:</span>
+                            <strong id="calc-weekly-overload" class="text-[#FACC15]">15 h/sem</strong>
+                        </div>
+                        <div class="flex justify-between border-b border-white/15 pb-2">
+                            <span class="text-[#F4F1EA]/80">Horas ahorradas al año (solo materias):</span>
+                            <strong id="calc-annual-cut" class="text-[#10B981]">350 h/año</strong>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-1">
+                            <span class="text-[#FACC15] font-bold">Alivio total anual estimado:</span>
+                            <strong id="calc-total-relief" class="text-3xl font-extrabold text-[#FACC15]">875 h</strong>
+                        </div>
+                    </div>
+
+                    <div id="calc-advice" class="rounded-2xl bg-white/10 p-3.5 text-xs sm:text-sm leading-relaxed">
+                        Aplicar estos cambios a toda la ESO (de 1º a 4º) libera horas semanales para mejorar horarios, evitar atascos de trabajos y respirar tras las clases.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. GENERADOR DE CARNET DIGITAL DE AFILIADO/A ESO -->
+    <section id="carnet" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="soft-box shadow-violet rounded-3xl p-6 sm:p-8 space-y-7">
+            <div class="space-y-1">
+                <span class="inline-block rounded-full bg-[#8B5CF6] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    🪪 Identificación Sindical
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Generador de Carnet Digital ESO</h2>
+                <p class="text-sm sm:text-base text-[#111827]/80 font-medium">
+                    Personaliza tu carnet con el oso perezoso hacker y descárgalo en PNG.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-4">
+                    <div>
+                        <label for="input-card-name" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Nombre o alias</label>
+                        <input id="input-card-name" type="text" value="Alex Rivera" maxlength="32"
+                            class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-card-course" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Curso</label>
+                            <select id="input-card-course" class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                                <option value="1º ESO">1º ESO</option>
+                                <option value="2º ESO">2º ESO</option>
+                                <option value="3º ESO" selected>3º ESO</option>
+                                <option value="4º ESO">4º ESO</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="input-card-province" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Provincia</label>
+                            <input id="input-card-province" type="text" value="Madrid" maxlength="28"
+                                class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="input-card-school" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Instituto</label>
+                        <input id="input-card-school" type="text" value="IES Villanueva del Jarama" maxlength="44"
+                            class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button type="button" onclick="downloadIdCardPng()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-6 py-3 text-sm font-extrabold uppercase">
+                            ⬇️ Descargar Carnet PNG
+                        </button>
+                        <button type="button" onclick="regenerateCardId()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-3 text-xs font-extrabold uppercase">
+                            🔄 Nuevo Código
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vista previa del carnet (sin referencias a 5°C / 5º) -->
+                <div class="lg:col-span-6">
+                    <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#8B5CF6] text-[#F4F1EA] border-[3px] border-[#111827] p-6 shadow-[7px_7px_0px_#FF5500] space-y-5">
+                        <div class="flex items-start justify-between gap-3 border-b-2 border-[#F4F1EA]/25 pb-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-16 h-16 rounded-2xl bg-[#FACC15] border-[2.5px] border-[#111827] flex items-center justify-center shrink-0">
+                                    <svg class="w-14 h-14"><use href="#sloth-hacker-logo"></use></svg>
+                                </div>
+                                <div>
+                                    <span class="font-mono text-[11px] uppercase bg-[#FACC15] text-[#111827] font-bold px-2.5 py-0.5 rounded-full">Carnet Oficial ESO</span>
+                                    <h3 class="font-display text-xl font-extrabold mt-1 leading-none">Se acabó la siesta</h3>
+                                    <p class="font-mono text-xs text-[#F4F1EA]/85 mt-1">ID: <span id="card-preview-code">ESO-2026-8419</span></p>
+                                </div>
+                            </div>
+                            <span id="card-preview-course" class="rounded-full bg-[#FF5500] border-2 border-[#F4F1EA] text-white font-mono text-xs font-bold px-3 py-1">3º ESO</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
+                                <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Estudiante</span>
+                                <strong id="card-preview-name" class="text-base font-extrabold">Alex Rivera</strong>
+                            </div>
+                            <div class="rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
+                                <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Provincia</span>
+                                <strong id="card-preview-province" class="text-base font-extrabold">Madrid</strong>
+                            </div>
+                            <div class="col-span-2 rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
+                                <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Instituto</span>
+                                <strong id="card-preview-school" class="text-sm font-bold">IES Villanueva del Jarama</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="id-card-canvas" width="960" height="580" class="hidden"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. TABLÓN DE COMENTARIOS CONECTADO A SUPABASE -->
+    <section id="comentarios" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="soft-box shadow-blaze rounded-3xl p-6 sm:p-8 space-y-7">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-block rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                            💬 Voz del Alumnado
+                        </span>
+                        <span id="comments-status-text" class="inline-block rounded-full bg-[#111827] text-[#10B981] px-3 py-1 font-mono text-[11px] font-bold">
+                            Sincronizando...
+                        </span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Tablón de Comentarios ESO</h2>
+                </div>
+                <button type="button" onclick="fetchComments()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 font-mono text-xs font-extrabold uppercase self-start sm:self-auto">
+                    🔄 Recargar mensajes
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <form id="comment-form" class="lg:col-span-5 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-5 space-y-4">
+                    <h3 class="font-display text-lg font-extrabold text-[#111827]">Deja tu mensaje en el tablón</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="comment-alias" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Alias (opcional)</label>
+                            <input id="comment-alias" type="text" maxlength="32" placeholder="Anónimo/a ESO"
+                                class="w-full rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                        </div>
+                        <div>
+                            <label for="comment-course" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Curso</label>
+                            <select id="comment-course" class="w-full rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                                <option value="1º ESO">1º ESO</option>
+                                <option value="2º ESO">2º ESO</option>
+                                <option value="3º ESO" selected>3º ESO</option>
+                                <option value="4º ESO">4º ESO</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-mono text-xs font-bold uppercase mb-1 text-[#111827]">
+                            <label for="comment-text">Comentario</label>
+                            <span id="comment-char-count" class="text-[#111827]/65">0/280</span>
+                        </div>
+                        <textarea id="comment-text" rows="4" maxlength="280" required placeholder="Cuenta qué pasa en tu instituto, qué asignaturas quitarías o cómo os saturan de exámenes y deberes..."
+                            class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full pop-btn rounded-full bg-[#FF5500] text-white py-3 text-sm font-extrabold uppercase">
+                        Publicar comentario
+                    </button>
+                </form>
+
+                <div id="comments-feed" class="lg:col-span-7 space-y-3.5 max-h-[480px] overflow-y-auto pr-1">
+                    <!-- Comentarios cargados desde Supabase o respaldo local -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. GUÍA DE ASAMBLEA Y HUELGA EN LA ESO + OCTAVILLAS COPIABLES -->
+    <section id="guia" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 pb-20">
+        <div class="soft-box shadow-mint rounded-3xl p-6 sm:p-8 space-y-7">
+            <div class="space-y-1">
+                <span class="inline-block rounded-full bg-[#10B981] text-[#111827] border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    ⚖️ Organización en el Instituto
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Guía de Asamblea y Huelga en la ESO</h2>
+                <p class="text-sm sm:text-base text-[#111827]/85 max-w-3xl font-medium">
+                    A partir de <strong>3º de la ESO</strong>, el artículo 8 de la LODE ampara las decisiones colectivas de inasistencia a clase cuando se comunican adecuadamente (en 1º y 2º se recomienda coordinar con familias y delegados).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="rounded-2xl bg-[#2563EB]/10 border-[2.5px] border-[#111827] p-5 space-y-2">
+                    <span class="inline-block font-mono text-xs font-bold bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full">PASO 01</span>
+                    <h3 class="font-display text-lg font-extrabold text-[#111827]">Asamblea por Cursos</h3>
+                    <p class="text-sm text-[#111827]/85">Reúne a estudiantes de 1º a 4º de la ESO para poner en común el exceso de deberes, trabajos y días de 3 exámenes.</p>
+                </div>
+                <div class="rounded-2xl bg-[#FACC15]/35 border-[2.5px] border-[#111827] p-5 space-y-2">
+                    <span class="inline-block font-mono text-xs font-bold bg-[#FACC15] text-[#111827] border border-[#111827] px-2.5 py-0.5 rounded-full">PASO 02</span>
+                    <h3 class="font-display text-lg font-extrabold text-[#111827]">Comunicación y Tramos</h3>
+                    <p class="text-sm text-[#111827]/85">Organiza la convocatoria con antelación respetando los cauces previstos en 3º y 4º de la ESO y el acompañamiento familiar en 1º y 2º.</p>
+                </div>
+                <div class="rounded-2xl bg-[#10B981]/15 border-[2.5px] border-[#111827] p-5 space-y-2">
+                    <span class="inline-block font-mono text-xs font-bold bg-[#10B981] text-[#111827] border border-[#111827] px-2.5 py-0.5 rounded-full">PASO 03</span>
+                    <h3 class="font-display text-lg font-extrabold text-[#111827]">Difusión Clara</h3>
+                    <p class="text-sm text-[#111827]/85">Comparte las octavillas para explicar por qué pedimos quitar asignaturas sin aporte o de adoctrinamiento y mejorar la calidad de vida.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-display font-extrabold text-base text-[#111827]">📢 Octavilla para Grupos de Clase</h3>
+                        <button type="button" onclick="copyTextById('flyer-1')" class="pop-btn rounded-full bg-[#FF5500] text-white px-3.5 py-1 font-mono text-xs font-bold">
+                            Copiar
+                        </button>
+                    </div>
+                    <pre id="flyer-1" class="whitespace-pre-wrap font-mono text-xs bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] rounded-xl p-3.5 leading-relaxed">🦥 ¡SE ACABÓ LA SIESTA! — SINDICATO ESTUDIANTIL DE TODA LA ESO
+Pedimos:
+✅ Quitar Música, Plástica, Educación Física, Valores y Religión
+✅ Mejorar horarios y calidad de vida en la ESO
+✅ Basta de estar todo el día haciendo deberes y trabajos sueltos
+✅ Fin a 3 exámenes el mismo día · Máx. 3/sem si cuentan >40%
+¡Vota el pliego y descarga tu carnet ESO!</pre>
+                </div>
+
+                <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-display font-extrabold text-base text-[#111827]">📝 Convocatoria de Asamblea Estudiantil</h3>
+                        <button type="button" onclick="copyTextById('flyer-2')" class="pop-btn rounded-full bg-[#8B5CF6] text-white px-3.5 py-1 font-mono text-xs font-bold">
+                            Copiar
+                        </button>
+                    </div>
+                    <pre id="flyer-2" class="whitespace-pre-wrap font-mono text-xs bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] rounded-xl p-3.5 leading-relaxed">COMUNICACIÓN DE ASAMBLEA ESTUDIANTIL (1º A 4º ESO)
+El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, trabajos y exámenes, y la supresión de asignaturas sin aporte o de adoctrinamiento para mejorar horarios y calidad de vida.</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-[#0B0D12] text-[#F4F1EA] border-t-[3px] border-[#FF5500] py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#FACC15] border-[3px] border-[#F4F1EA] flex items-center justify-center shrink-0">
+                    <svg class="w-10 h-10"><use href="#sloth-hacker-logo"></use></svg>
+                </div>
+                <div>
+                    <p class="font-display font-extrabold text-base">Se acabó la siesta · Sindicato de Estudiantes de la ESO</p>
+                    <p class="font-mono text-xs text-[#F4F1EA]/75">1º a 4º de la ESO · Mejores horarios, menos relleno y calidad de vida</p>
+                </div>
+            </div>
+            <a href="#inicio" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase">
+                Volver arriba ↑
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // =====================================================================
+        // CONFIGURACIÓN DE SUPABASE (SIN PANELES NI BOTONES DE SQL EN UI)
+        // =====================================================================
+        const SUPABASE_URL = 'https://kujakjdznptxwegoiakc.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_zhxKggv5knq1hicZUKE7oA_g_-nsl8D';
+
+        let sb = null;
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (err) {
+            console.error('Error inicializando Supabase:', err);
+        }
+
+        // Identificador único anónimo por dispositivo para limitar a 1 voto por propuesta
+        function getOrCreateVoterId() {
+            const KEY = 'siesta_voter_id';
+            try {
+                let id = localStorage.getItem(KEY);
+                if (!id) {
+                    id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : 'voter-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11);
+                    localStorage.setItem(KEY, id);
+                }
+                return id;
+            } catch (_) {
+                if (!window.__memoryVoterId) {
+                    window.__memoryVoterId = 'voter-mem-' + Math.random().toString(36).slice(2, 11);
+                }
+                return window.__memoryVoterId;
+            }
+        }
+
+        const VOTER_ID = getOrCreateVoterId();
+        const LOCAL_MY_VOTES_KEY = 'siesta_my_voted_ids_v1';
+        const LOCAL_COMMENTS_FALLBACK_KEY = 'siesta_comments_cache_v1';
+
+        // =====================================================================
+        // PLIEGO DE 16 PUNTOS DE LA ESO (INICIA EN 0 VOTOS REALES)
+        // =====================================================================
+        const CATEGORIES = ['Todas', 'Asignaturas y Relleno', 'Horarios y Carga', 'Exámenes y Notas', 'Aulas y Derechos'];
+
+        const PROPOSALS = [
+            { id: 1, category: 'Asignaturas y Relleno', title: 'Eliminar Música como asignatura obligatoria en la ESO', desc: 'Quitar Música del currículo obligatorio y de las horas lectivas impuestas a todo el alumnado.' },
+            { id: 2, category: 'Asignaturas y Relleno', title: 'Eliminar Plástica como asignatura obligatoria en la ESO', desc: 'Suprimir Educación Plástica y Visual como materia obligatoria que consume horas cada semana.' },
+            { id: 3, category: 'Asignaturas y Relleno', title: 'Eliminar Educación Física del plan obligatorio', desc: 'Retirar Educación Física de las asignaturas obligatorias y de cualquier examen teórico.' },
+            { id: 4, category: 'Asignaturas y Relleno', title: 'Eliminar Valores y Religión de las aulas de la ESO', desc: 'Fuera asignaturas que el sindicato considera adoctrinamiento o relleno sin utilidad real.' },
+            { id: 5, category: 'Asignaturas y Relleno', title: 'Recortar horas sobrantes para mejorar horarios y calidad de vida', desc: 'Al eliminar esas materias se reducen horas muertas y se reorganizan horarios más humanos.' },
+            { id: 6, category: 'Horarios y Carga', title: 'Basta de estar todo el día haciendo deberes', desc: 'Eliminar los deberes interminables por las tardes para recuperar tiempo de descanso y vida personal.' },
+            { id: 7, category: 'Exámenes y Notas', title: 'Fin a tener 3 exámenes en un mismo día y máx. 3/semana si cuentan >40%', desc: 'Prohibido acumular 3 exámenes el mismo día; máximo 3 exámenes semanales cuando superen el 40% de la nota.' },
+            { id: 8, category: 'Horarios y Carga', title: 'Fin a encadenar trabajos y entregas de un lado para otro', desc: 'Coordinar fechas y evitar trabajos dispersos sin sentido que se pisan entre asignaturas.' },
+            { id: 9, category: 'Aulas y Derechos', title: 'Aulas en condiciones dignas para estudiar y descansar', desc: 'Garantizar espacios adecuados para el aprendizaje en todos los cursos de la ESO.' },
+            { id: 10, category: 'Horarios y Carga', title: 'Horarios estables sin madrugones extremos ni tardes vacías', desc: 'Reordenar la franja horaria para que estudiar en la ESO no arruine el descanso.' },
+            { id: 11, category: 'Exámenes y Notas', title: 'Calendario de exámenes cerrado con al menos 7 días de antelación', desc: 'Nada de exámenes sorpresa ni cambios de fecha de última hora.' },
+            { id: 12, category: 'Exámenes y Notas', title: 'Criterios de evaluación claros y entrega de exámenes corregidos', desc: 'Conocer desde el primer día qué entra y cómo se puntúa, con revisión transparente.' },
+            { id: 13, category: 'Asignaturas y Relleno', title: 'Centrar el esfuerzo en materias útiles y prácticas', desc: 'Priorizar contenidos que sirvan de verdad para avanzar y formar criterio propio.' },
+            { id: 14, category: 'Aulas y Derechos', title: 'Derecho de asamblea y participación estudiantil en cada instituto', desc: 'Espacios reales para que el alumnado de 1º a 4º de la ESO exponga sus problemas sin trabas.' },
+            { id: 15, category: 'Aulas y Derechos', title: 'Pupitres, taquillas y materiales sin gastos abusivos', desc: 'Mobiliario en buen estado y recursos accesibles sin cargas económicas desproporcionadas.' },
+            { id: 16, category: 'Horarios y Carga', title: 'Fines de semana libres de sobrecarga académica', desc: 'Llegar al viernes sin deberes acumulados ni maratones de trabajos y exámenes.' }
+        ];
+
+        const voteCounts = {};
+        PROPOSALS.forEach(p => { voteCounts[p.id] = 0; });
+
+        let myVotedIds = new Set();
+        let activeCategory = 'Todas';
+        let searchTerm = '';
+        let remoteVotesReady = false;
+        let remoteCommentsReady = false;
+        const pendingVoteLocks = new Set();
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimeout);
+            window.__toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function loadLocalMyVotes() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(LOCAL_MY_VOTES_KEY) || '[]');
+                if (Array.isArray(saved)) {
+                    myVotedIds = new Set(saved.map(Number));
+                }
+            } catch (_) {
+                myVotedIds = new Set();
+            }
+        }
+
+        function saveLocalMyVotes() {
+            try {
+                localStorage.setItem(LOCAL_MY_VOTES_KEY, JSON.stringify([...myVotedIds]));
+            } catch (_) {}
+        }
+
+        // =====================================================================
+        // CARGA Y GESTIÓN DE VOTOS (MÁXIMO 1 VOTO POR PROPUESTA Y DISPOSITIVO)
+        // =====================================================================
+        async function loadVotesFromSupabase() {
+            loadLocalMyVotes();
+            const statusEl = document.getElementById('supabase-vote-status');
+
+            // Reinicia siempre a 0 antes de contar votos reales
+            PROPOSALS.forEach(p => { voteCounts[p.id] = 0; });
+
+            if (!sb) {
+                remoteVotesReady = false;
+                myVotedIds.forEach(id => {
+                    if (voteCounts[id] !== undefined) voteCounts[id] = 1;
+                });
+                statusEl.textContent = 'Modo local';
+                renderProposals();
+                return;
+            }
+
+            try {
+                const { data, error } = await sb
+                    .from('votos_propuestas')
+                    .select('propuesta_id, voter_id');
+
+                if (error) {
+                    remoteVotesReady = false;
+                    myVotedIds.forEach(id => {
+                        if (voteCounts[id] !== undefined) voteCounts[id] = 1;
+                    });
+                    statusEl.textContent = 'Modo local';
+                } else {
+                    remoteVotesReady = true;
+                    const serverMyVotes = new Set();
+
+                    if (Array.isArray(data)) {
+                        data.forEach(row => {
+                            const pid = Number(row.propuesta_id);
+                            if (voteCounts[pid] !== undefined) {
+                                voteCounts[pid] += 1;
+                            }
+                            if (row.voter_id === VOTER_ID) {
+                                serverMyVotes.add(pid);
+                            }
+                        });
+                    }
+
+                    myVotedIds = serverMyVotes;
+                    saveLocalMyVotes();
+                    statusEl.textContent = 'Votos conectados';
+                }
+            } catch (_) {
+                remoteVotesReady = false;
+                myVotedIds.forEach(id => {
+                    if (voteCounts[id] !== undefined) voteCounts[id] = 1;
+                });
+                statusEl.textContent = 'Modo local';
+            }
+
+            renderProposals();
+        }
+
+        async function handleProposalVote(propuestaId) {
+            if (pendingVoteLocks.has(propuestaId)) return;
+
+            if (myVotedIds.has(propuestaId)) {
+                await handleWithdrawVote(propuestaId);
+                return;
+            }
+
+            pendingVoteLocks.add(propuestaId);
+            renderProposals();
+
+            if (sb && remoteVotesReady) {
+                try {
+                    const { error } = await sb
+                        .from('votos_propuestas')
+                        .insert({
+                            propuesta_id: propuestaId,
+                            voter_id: VOTER_ID
+                        });
+
+                    if (error) {
+                        if (error.code === '23505') {
+                            myVotedIds.add(propuestaId);
+                            saveLocalMyVotes();
+                            showToast('Ya habías votado esta propuesta (máximo 1 voto).');
+                        } else {
+                            myVotedIds.add(propuestaId);
+                            voteCounts[propuestaId] = (voteCounts[propuestaId] || 0) + 1;
+                            saveLocalMyVotes();
+                            showToast(`Voto registrado para el punto #${propuestaId}.`);
+                        }
+                        pendingVoteLocks.delete(propuestaId);
+                        if (error.code === '23505') {
+                            await loadVotesFromSupabase();
+                        } else {
+                            renderProposals();
+                        }
+                        return;
+                    }
+
+                    myVotedIds.add(propuestaId);
+                    saveLocalMyVotes();
+                    pendingVoteLocks.delete(propuestaId);
+                    showToast(`¡Voto guardado para el punto #${propuestaId}!`);
+                    await loadVotesFromSupabase();
+                    return;
+                } catch (_) {
+                    myVotedIds.add(propuestaId);
+                    voteCounts[propuestaId] = (voteCounts[propuestaId] || 0) + 1;
+                    saveLocalMyVotes();
+                    pendingVoteLocks.delete(propuestaId);
+                    showToast(`Voto guardado para el punto #${propuestaId}.`);
+                    renderProposals();
+                    return;
+                }
+            }
+
+            myVotedIds.add(propuestaId);
+            voteCounts[propuestaId] = (voteCounts[propuestaId] || 0) + 1;
+            saveLocalMyVotes();
+            pendingVoteLocks.delete(propuestaId);
+            showToast(`Voto guardado para el punto #${propuestaId}.`);
+            renderProposals();
+        }
+
+        async function handleWithdrawVote(propuestaId) {
+            if (!myVotedIds.has(propuestaId) || pendingVoteLocks.has(propuestaId)) return;
+
+            pendingVoteLocks.add(propuestaId);
+            renderProposals();
+
+            if (sb && remoteVotesReady) {
+                try {
+                    const { error } = await sb
+                        .from('votos_propuestas')
+                        .delete()
+                        .eq('propuesta_id', propuestaId)
+                        .eq('voter_id', VOTER_ID);
+
+                    if (!error) {
+                        myVotedIds.delete(propuestaId);
+                        saveLocalMyVotes();
+                        pendingVoteLocks.delete(propuestaId);
+                        showToast(`Voto retirado del punto #${propuestaId}.`);
+                        await loadVotesFromSupabase();
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            myVotedIds.delete(propuestaId);
+            voteCounts[propuestaId] = Math.max(0, (voteCounts[propuestaId] || 1) - 1);
+            saveLocalMyVotes();
+            pendingVoteLocks.delete(propuestaId);
+            showToast(`Voto retirado del punto #${propuestaId}.`);
+            renderProposals();
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            const badgeColors = {
+                'Todas': 'bg-[#111827] text-[#F4F1EA]',
+                'Asignaturas y Relleno': 'bg-[#FF5500] text-white',
+                'Horarios y Carga': 'bg-[#2563EB] text-white',
+                'Exámenes y Notas': 'bg-[#FACC15] text-[#111827]',
+                'Aulas y Derechos': 'bg-[#10B981] text-[#111827]'
+            };
+
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = cat === activeCategory;
+                const activeStyle = badgeColors[cat] || 'bg-[#111827] text-[#F4F1EA]';
+                return `
+                    <button type="button" onclick="selectCategory('${escapeHtml(cat)}')"
+                        class="rounded-full border-[2.5px] border-[#111827] px-4 py-1.5 text-xs sm:text-sm font-extrabold transition-all ${
+                            active ? activeStyle + ' shadow-[3px_3px_0px_#111827]' : 'bg-white/75 text-[#111827] hover:bg-[#FACC15]/45'
+                        }">
+                        ${escapeHtml(cat)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderProposals();
+        }
+
+        function renderProposals() {
+            const totalSupports = Object.values(voteCounts).reduce((sum, val) => sum + (Number(val) || 0), 0);
+            document.getElementById('nav-total-votes').textContent = totalSupports;
+
+            const q = searchTerm.trim().toLowerCase();
+            const list = PROPOSALS.filter(p => {
+                const matchCat = activeCategory === 'Todas' || p.category === activeCategory;
+                const matchText = !q ||
+                    p.title.toLowerCase().includes(q) ||
+                    p.desc.toLowerCase().includes(q) ||
+                    String(p.id) === q;
+                return matchCat && matchText;
+            });
+
+            const grid = document.getElementById('proposals-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-8 text-center">
+                        <p class="font-bold text-[#111827]">No hay propuestas que coincidan con tu búsqueda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const catPillColors = {
+                'Asignaturas y Relleno': 'bg-[#FF5500]/15 text-[#C2410C] border-[#FF5500]',
+                'Horarios y Carga': 'bg-[#2563EB]/15 text-[#1D4ED8] border-[#2563EB]',
+                'Exámenes y Notas': 'bg-[#FACC15]/45 text-[#111827] border-[#111827]',
+                'Aulas y Derechos': 'bg-[#10B981]/20 text-[#065F46] border-[#10B981]'
+            };
+
+            const cardShadows = [
+                'shadow-[5px_5px_0px_#FF5500]',
+                'shadow-[5px_5px_0px_#2563EB]',
+                'shadow-[5px_5px_0px_#FACC15]',
+                'shadow-[5px_5px_0px_#10B981]',
+                'shadow-[5px_5px_0px_#8B5CF6]'
+            ];
+
+            grid.innerHTML = list.map((p, idx) => {
+                const count = voteCounts[p.id] || 0;
+                const voted = myVotedIds.has(p.id);
+                const loading = pendingVoteLocks.has(p.id);
+                const pillClass = catPillColors[p.category] || 'bg-white text-[#111827] border-[#111827]';
+                const shadowClass = cardShadows[idx % cardShadows.length];
+
+                return `
+                    <article class="rounded-2xl bg-white/85 text-[#111827] border-[3px] border-[#111827] p-5 flex flex-col justify-between gap-4 ${shadowClass}">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-bold bg-[#111827] text-[#FACC15] px-2.5 py-0.5 rounded-full">
+                                    #${String(p.id).padStart(2, '0')}
+                                </span>
+                                <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 ${pillClass}">
+                                    ${escapeHtml(p.category)}
+                                </span>
+                            </div>
+                            <h3 class="font-display text-lg font-extrabold leading-snug text-[#111827]">${escapeHtml(p.title)}</h3>
+                            <p class="text-sm text-[#111827]/80 leading-relaxed font-medium">${escapeHtml(p.desc)}</p>
+                        </div>
+
+                        <div class="pt-3 border-t-2 border-[#111827]/10 flex items-center justify-between gap-2">
+                            <div class="font-mono text-xs font-bold">
+                                <span class="text-xl font-extrabold text-[#FF5500]">${count}</span>
+                                <span class="text-[#111827]/75">${count === 1 ? 'voto' : 'votos'}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                ${voted ? `
+                                    <button type="button" onclick="handleProposalVote(${p.id})" ${loading ? 'disabled' : ''}
+                                        title="Ya votaste esta propuesta (máx. 1 voto). Pulsa para retirar tu voto."
+                                        class="pop-btn rounded-full bg-[#10B981] hover:bg-[#059669] text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
+                                        ${loading ? 'Actualizando...' : 'Votado ✓'}
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="handleProposalVote(${p.id})" ${loading ? 'disabled' : ''}
+                                        class="pop-btn rounded-full bg-[#FF5500] hover:bg-[#FACC15] text-white hover:text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
+                                        ${loading ? 'Guardando...' : 'Votar (1 máx.)'}
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // CALCULADORA INCLUSIVA PARA TODA LA ESO (1º–4º ESO)
+        // =====================================================================
+        function refreshCalculator() {
+            let weeklyCut = 0;
+            document.querySelectorAll('.cut-subject-cb').forEach(cb => {
+                if (cb.checked) {
+                    weeklyCut += Number(cb.dataset.hours || 0);
+                }
+            });
+
+            const homework = Number(document.getElementById('range-homework').value);
+            const exams = Number(document.getElementById('range-exams').value);
+
+            const formattedCut = String(weeklyCut).replace('.', ',');
+            document.getElementById('label-cut-subjects').textContent = `${formattedCut} h/sem`;
+            document.getElementById('label-homework').textContent = `${homework} h/sem`;
+            document.getElementById('label-exams').textContent = `${exams} h/sem`;
+            document.getElementById('calc-title').textContent = 'Toda la ESO (1º–4º ESO)';
+
+            const weeklyOverload = homework + exams;
+            const weeks = 35;
+            const annualCut = Math.round(weeklyCut * weeks);
+            const totalRelief = Math.round((weeklyCut + weeklyOverload * 0.5) * weeks);
+
+            document.getElementById('calc-weekly-cut').textContent = `${formattedCut} h/sem`;
+            document.getElementById('calc-weekly-overload').textContent = `${weeklyOverload} h/sem`;
+            document.getElementById('calc-annual-cut').textContent = `${annualCut.toLocaleString('es-ES')} h/año`;
+            document.getElementById('calc-total-relief').textContent = `${totalRelief.toLocaleString('es-ES')} h`;
+
+            const adviceEl = document.getElementById('calc-advice');
+            if (weeklyOverload >= 15) {
+                adviceEl.textContent = `En toda la ESO (1º–4º) con ${weeklyOverload}h/semana entre deberes y exámenes, quitar asignaturas sin aporte y frenar los días de 3 exámenes mejora la calidad de vida de todo el alumnado.`;
+            } else {
+                adviceEl.textContent = `Eliminar las asignaturas marcadas libera ${formattedCut}h cada semana en toda la ESO (1º a 4º) para mejorar horarios y evitar encadenar trabajos y deberes.`;
+            }
+        }
+
+        // =====================================================================
+        // CARNET DIGITAL DE AFILIADO/A ESO Y EXPORTACIÓN A PNG (SIN 5°C / 5º)
+        // =====================================================================
+        let idCardCode = 'ESO-2026-8419';
+
+        function regenerateCardId() {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            idCardCode = `ESO-2026-${num}`;
+            updateCardPreview();
+        }
+
+        function updateCardPreview() {
+            const name = document.getElementById('input-card-name').value.trim() || 'Alex Rivera';
+            const course = document.getElementById('input-card-course').value;
+            const province = document.getElementById('input-card-province').value.trim() || 'Madrid';
+            const school = document.getElementById('input-card-school').value.trim() || 'IES Villanueva del Jarama';
+
+            document.getElementById('card-preview-name').textContent = name;
+            document.getElementById('card-preview-course').textContent = course;
+            document.getElementById('card-preview-province').textContent = province;
+            document.getElementById('card-preview-school').textContent = school;
+            document.getElementById('card-preview-code').textContent = idCardCode;
+        }
+
+        function downloadIdCardPng() {
+            updateCardPreview();
+            const canvas = document.getElementById('id-card-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const name = document.getElementById('input-card-name').value.trim() || 'Alex Rivera';
+            const course = document.getElementById('input-card-course').value;
+            const province = document.getElementById('input-card-province').value.trim() || 'Madrid';
+            const school = document.getElementById('input-card-school').value.trim() || 'IES Villanueva del Jarama';
+
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#0B0D12');
+            grad.addColorStop(0.55, '#1E1B4B');
+            grad.addColorStop(1, '#8B5CF6');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#FF5500';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            ctx.roundRect(48, 44, 126, 126, 24);
+            ctx.fill();
+            ctx.strokeStyle = '#F4F1EA';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // Oso perezoso con máscara de hacker en Canvas PNG
+            const cx = 111, cy = 107;
+            ctx.fillStyle = '#181A2A';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#9A6B3E';
+            ctx.beginPath();
+            ctx.arc(cx - 36, cy - 12, 11, 0, Math.PI * 2);
+            ctx.arc(cx + 36, cy - 12, 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#CCA374';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 2, 31, 28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#F4F1EA';
+            ctx.beginPath();
+            ctx.roundRect(cx - 25, cy - 16, 50, 36, 14);
+            ctx.fill();
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx - 12, cy - 2, 5, 0, Math.PI);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx + 12, cy - 2, 5, 0, Math.PI);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FF5500';
+            ctx.beginPath();
+            ctx.arc(cx - 16, cy + 7, 4, 0, Math.PI * 2);
+            ctx.arc(cx + 16, cy + 7, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 14, cy + 13);
+            ctx.quadraticCurveTo(cx, cy + 8, cx + 14, cy + 13);
+            ctx.stroke();
+
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 20px "Space Mono", monospace';
+            ctx.fillText('SINDICATO ESTUDIANTIL · ESO', 200, 74);
+
+            ctx.fillStyle = '#F4F1EA';
+            ctx.font = '800 46px Syne, sans-serif';
+            ctx.fillText('Se acabó la siesta', 200, 126);
+
+            ctx.fillStyle = 'rgba(244,241,234,0.9)';
+            ctx.font = 'bold 22px "Space Mono", monospace';
+            ctx.fillText(`CÓDIGO: ${idCardCode}`, 200, 162);
+
+            ctx.fillStyle = '#FF5500';
+            ctx.beginPath();
+            ctx.roundRect(755, 50, 155, 54, 27);
+            ctx.fill();
+            ctx.strokeStyle = '#F4F1EA';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 24px "Space Mono", monospace';
+            ctx.fillText(course, 787, 85);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+            ctx.beginPath();
+            ctx.roundRect(48, 205, 420, 125, 20);
+            ctx.roundRect(492, 205, 420, 125, 20);
+            ctx.roundRect(48, 350, 864, 125, 20);
+            ctx.fill();
+
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 18px "Space Mono", monospace';
+            ctx.fillText('ESTUDIANTE', 72, 242);
+            ctx.fillStyle = '#F4F1EA';
+            ctx.font = '800 34px Outfit, sans-serif';
+            ctx.fillText(name, 72, 292);
+
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 18px "Space Mono", monospace';
+            ctx.fillText('PROVINCIA', 516, 242);
+            ctx.fillStyle = '#F4F1EA';
+            ctx.font = '800 34px Outfit, sans-serif';
+            ctx.fillText(province, 516, 292);
+
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 18px "Space Mono", monospace';
+            ctx.fillText('INSTITUTO', 72, 387);
+            ctx.fillStyle = '#F4F1EA';
+            ctx.font = '700 32px Outfit, sans-serif';
+            ctx.fillText(school, 72, 437);
+
+            ctx.fillStyle = 'rgba(244,241,234,0.88)';
+            ctx.font = 'bold 18px "Space Mono", monospace';
+            ctx.fillText('Menos relleno · Mejores horarios · Calidad de vida en la ESO', 48, 526);
+
+            try {
+                const a = document.createElement('a');
+                a.download = `carnet-se-acabo-la-siesta-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+                showToast('¡Carnet PNG descargado!');
+            } catch (_) {
+                showToast('No se pudo generar la descarga PNG.');
+            }
+        }
+
+        // =====================================================================
+        // TABLÓN DE COMENTARIOS CONECTADO A SUPABASE + RESPALDO LOCAL
+        // =====================================================================
+        function getCachedComments() {
+            try {
+                const raw = localStorage.getItem(LOCAL_COMMENTS_FALLBACK_KEY);
+                const parsed = JSON.parse(raw || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function setCachedComments(items) {
+            try {
+                localStorage.setItem(LOCAL_COMMENTS_FALLBACK_KEY, JSON.stringify(items));
+            } catch (_) {}
+        }
+
+        function renderCommentsFeed(list) {
+            const feed = document.getElementById('comments-feed');
+            if (!list || list.length === 0) {
+                feed.innerHTML = `
+                    <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-6 text-center space-y-1">
+                        <p class="font-extrabold text-sm text-[#111827]">Aún no hay comentarios publicados.</p>
+                        <p class="text-xs text-[#111827]/75 font-medium">Deja el primer mensaje sobre tu instituto o curso de la ESO.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = list.map(item => {
+                const dateStr = item.created_at
+                    ? new Date(item.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+                    : '';
+                return `
+                    <article class="rounded-2xl bg-white/85 text-[#111827] border-[2.5px] border-[#111827] p-4 space-y-2 shadow-[4px_4px_0px_#FF5500]">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-extrabold text-sm text-[#111827] truncate">${escapeHtml(item.autor || 'Anónimo/a ESO')}</span>
+                                <span class="rounded-full bg-[#2563EB] text-white font-mono text-[10px] font-bold px-2.5 py-0.5 shrink-0">
+                                    ${escapeHtml(item.curso || 'ESO')}
+                                </span>
+                            </div>
+                            <span class="font-mono text-[11px] text-[#111827]/65 shrink-0">${escapeHtml(dateStr)}</span>
+                        </div>
+                        <p class="text-sm text-[#111827]/90 leading-relaxed break-words font-medium">${escapeHtml(item.mensaje)}</p>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        async function fetchComments() {
+            const statusEl = document.getElementById('comments-status-text');
+
+            if (!sb) {
+                remoteCommentsReady = false;
+                statusEl.textContent = 'Modo local';
+                renderCommentsFeed(getCachedComments());
+                return;
+            }
+
+            try {
+                const { data, error } = await sb
+                    .from('comentarios')
+                    .select('id, autor, curso, mensaje, created_at')
+                    .order('created_at', { ascending: false })
+                    .limit(40);
+
+                if (error) {
+                    remoteCommentsReady = false;
+                    statusEl.textContent = 'Modo local';
+                    renderCommentsFeed(getCachedComments());
+                } else {
+                    remoteCommentsReady = true;
+                    const rows = Array.isArray(data) ? data : [];
+                    setCachedComments(rows);
+                    statusEl.textContent = 'Comentarios conectados';
+                    renderCommentsFeed(rows);
+                }
+            } catch (_) {
+                remoteCommentsReady = false;
+                statusEl.textContent = 'Modo local';
+                renderCommentsFeed(getCachedComments());
+            }
+        }
+
+        async function submitCommentForm(e) {
+            e.preventDefault();
+            const aliasEl = document.getElementById('comment-alias');
+            const courseEl = document.getElementById('comment-course');
+            const textEl = document.getElementById('comment-text');
+
+            const autor = aliasEl.value.trim() || 'Anónimo/a ESO';
+            const curso = courseEl.value || '3º ESO';
+            const mensaje = textEl.value.trim().slice(0, 280);
+
+            if (!mensaje) return;
+
+            if (sb && remoteCommentsReady) {
+                try {
+                    const { error } = await sb
+                        .from('comentarios')
+                        .insert({
+                            autor: autor.slice(0, 32),
+                            curso,
+                            mensaje
+                        });
+
+                    if (!error) {
+                        textEl.value = '';
+                        document.getElementById('comment-char-count').textContent = '0/280';
+                        showToast('¡Comentario publicado!');
+                        await fetchComments();
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            const localList = [
+                {
+                    id: Date.now(),
+                    autor: autor.slice(0, 32),
+                    curso,
+                    mensaje,
+                    created_at: new Date().toISOString()
+                },
+                ...getCachedComments()
+            ].slice(0, 40);
+
+            setCachedComments(localList);
+            renderCommentsFeed(localList);
+            textEl.value = '';
+            document.getElementById('comment-char-count').textContent = '0/280';
+            showToast('Comentario guardado localmente.');
+        }
+
+        // =====================================================================
+        // COPIADO DE OCTAVILLAS
+        // =====================================================================
+        function copyTextById(id) {
+            const text = document.getElementById(id)?.textContent || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Texto copiado al portapapeles.');
+                }).catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Texto copiado al portapapeles.');
+            } catch (_) {
+                showToast('Selecciona y copia el texto manualmente.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =====================================================================
+        // INICIALIZACIÓN DE EVENTOS
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategoryTabs();
+            loadVotesFromSupabase();
+            fetchComments();
+            refreshCalculator();
+            updateCardPreview();
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderProposals();
+            });
+
+            document.querySelectorAll('.cut-subject-cb').forEach(cb => {
+                cb.addEventListener('change', refreshCalculator);
+            });
+
+            document.getElementById('range-homework').addEventListener('input', refreshCalculator);
+            document.getElementById('range-exams').addEventListener('input', refreshCalculator);
+
+            ['input-card-name', 'input-card-course', 'input-card-province', 'input-card-school'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateCardPreview);
+                document.getElementById(id).addEventListener('change', updateCardPreview);
+            });
+
+            document.getElementById('comment-text').addEventListener('input', (e) => {
+                document.getElementById('comment-char-count').textContent = `${e.target.value.length}/280`;
+            });
+
+            document.getElementById('comment-form').addEventListener('submit', submitCommentForm);
+        });
+    </script>
+</body>
+</html>
