@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
-    <meta name="google-site-verification" content="mj_cGomiEDSOnYzlqD7kMiQ0bLffpekXS4Bk5-yeS4Y" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Se acabó la siesta — Sindicato de Estudiantes de la ESO</title>
@@ -165,10 +164,13 @@
                 <a href="#guia" class="px-3.5 py-1.5 rounded-full hover:bg-[#10B981] hover:text-[#111827] transition-colors">Huelga</a>
             </nav>
 
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
                 <div class="rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#FF5500] flex items-center gap-1.5">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
                     <span>APOYOS: <strong id="nav-total-votes" class="text-sm text-[#FF5500]">0</strong></span>
+                </div>
+                <div class="hidden sm:flex rounded-full bg-[#FACC15] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#2563EB] items-center gap-1.5">
+                    <span>VISITAS: <strong id="nav-total-visits-count" class="text-sm text-[#111827]">0</strong></span>
                 </div>
             </div>
         </div>
@@ -673,6 +675,36 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         const VOTER_ID = getOrCreateVoterId();
         const LOCAL_MY_VOTES_KEY = 'siesta_my_voted_ids_v1';
         const LOCAL_COMMENTS_FALLBACK_KEY = 'siesta_comments_cache_v1';
+
+        // =====================================================================
+        // CONTADOR DE VISITAS CON SUPABASE
+        // =====================================================================
+        async function updateVisitCounter() {
+            const visitEl = document.getElementById('nav-total-visits-count');
+            if (!sb || !visitEl) return;
+
+            try {
+                const { data } = await sb
+                    .from('visitas_web')
+                    .select('total')
+                    .eq('id', 'principal')
+                    .single();
+
+                let current = Number(data?.total || 0);
+                const alreadyCounted = sessionStorage.getItem('siesta_visit_counted');
+
+                if (!alreadyCounted) {
+                    current += 1;
+                    sessionStorage.setItem('siesta_visit_counted', '1');
+                    await sb
+                        .from('visitas_web')
+                        .update({ total: current })
+                        .eq('id', 'principal');
+                }
+
+                visitEl.textContent = current.toLocaleString('es-ES');
+            } catch (_) {}
+        }
 
         // =====================================================================
         // PLIEGO DE 16 PUNTOS DE LA ESO (INICIA EN 0 VOTOS REALES)
@@ -1404,6 +1436,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         // =====================================================================
         document.addEventListener('DOMContentLoaded', () => {
             renderCategoryTabs();
+            updateVisitCounter();
             loadVotesFromSupabase();
             fetchComments();
             refreshCalculator();
