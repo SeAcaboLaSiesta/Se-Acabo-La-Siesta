@@ -261,7 +261,7 @@
                 </span>
                 <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Calculadora de Horas y Carga en la ESO</h2>
                 <p class="text-sm sm:text-base text-[#111827]/80 max-w-3xl font-medium">
-                    Calcula el impacto para <strong>toda la ESO (1º–4º ESO)</strong> eligiendo qué asignaturas quitar (Música, Plástica, Educación Física, Valores y Religión) y ajustando deberes, trabajos y preparación de exámenes.
+                    Calcula el impacto para <strong>toda la ESO (1º–4º ESO)</strong> regulando las horas semanales de cada materia (incluyendo <strong>lengua propia</strong> como catalán, gallego, euskera o valenciano según tu comunidad) y ajustando deberes, trabajos y preparación de exámenes.
                 </p>
             </div>
 
@@ -274,48 +274,78 @@
                         </div>
                     </div>
 
-                    <!-- Selección de asignaturas a eliminar / recortar -->
-                    <div class="space-y-2">
+                    <!-- Selección y regulación de horas de cada materia -->
+                    <div class="space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="block font-mono text-xs font-bold uppercase text-[#111827]">Asignaturas a eliminar / recortar (h/sem)</span>
+                            <span class="block font-mono text-xs font-bold uppercase text-[#111827]">Regula las horas de cada materia (h/sem)</span>
                             <span id="label-cut-subjects" class="font-mono text-xs font-extrabold text-[#FF5500]">10 h/sem</span>
                         </div>
-                        <div id="subjects-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
-                                <span class="flex items-center gap-2">
-                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="2" checked>
-                                    <span>Música</span>
-                                </span>
-                                <span class="font-mono text-[#FF5500]">2h</span>
-                            </label>
-                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
-                                <span class="flex items-center gap-2">
-                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="3" checked>
-                                    <span>Plástica</span>
-                                </span>
-                                <span class="font-mono text-[#FF5500]">3h</span>
-                            </label>
-                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
-                                <span class="flex items-center gap-2">
-                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="2" checked>
-                                    <span>Educación Física</span>
-                                </span>
-                                <span class="font-mono text-[#FF5500]">2h</span>
-                            </label>
-                            <label class="flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
-                                <span class="flex items-center gap-2">
-                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="1.5" checked>
-                                    <span>Valores</span>
-                                </span>
-                                <span class="font-mono text-[#FF5500]">1,5h</span>
-                            </label>
-                            <label class="sm:col-span-2 flex items-center justify-between rounded-xl bg-[#F4F1EA] border-2 border-[#111827] px-3 py-2 text-xs font-extrabold cursor-pointer">
-                                <span class="flex items-center gap-2">
-                                    <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-hours="1.5" checked>
-                                    <span>Religión</span>
-                                </span>
-                                <span class="font-mono text-[#FF5500]">1,5h</span>
-                            </label>
+                        <div id="subjects-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="musica" checked>
+                                        <span>Música</span>
+                                    </label>
+                                    <span id="sub-hours-musica" class="font-mono text-[#FF5500]">2h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="musica" min="0.5" max="5" step="0.5" value="2">
+                            </div>
+
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="plastica" checked>
+                                        <span>Plástica</span>
+                                    </label>
+                                    <span id="sub-hours-plastica" class="font-mono text-[#FF5500]">3h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="plastica" min="0.5" max="5" step="0.5" value="3">
+                            </div>
+
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="ef" checked>
+                                        <span>Educación Física</span>
+                                    </label>
+                                    <span id="sub-hours-ef" class="font-mono text-[#FF5500]">2h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="ef" min="0.5" max="5" step="0.5" value="2">
+                            </div>
+
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="valores" checked>
+                                        <span>Valores</span>
+                                    </label>
+                                    <span id="sub-hours-valores" class="font-mono text-[#FF5500]">1,5h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="valores" min="0.5" max="5" step="0.5" value="1.5">
+                            </div>
+
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="religion" checked>
+                                        <span>Religión</span>
+                                    </label>
+                                    <span id="sub-hours-religion" class="font-mono text-[#FF5500]">1,5h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="religion" min="0.5" max="5" step="0.5" value="1.5">
+                            </div>
+
+                            <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
+                                <div class="flex items-center justify-between text-xs font-extrabold gap-2">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4 shrink-0" data-sub-id="lengua">
+                                        <span>Lengua propia (Cat, Gal, Eus, Val...)</span>
+                                    </label>
+                                    <span id="sub-hours-lengua" class="font-mono text-[#FF5500] shrink-0">3h</span>
+                                </div>
+                                <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="lengua" min="0.5" max="5" step="0.5" value="3" disabled>
+                            </div>
                         </div>
                     </div>
 
@@ -996,8 +1026,16 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         function refreshCalculator() {
             let weeklyCut = 0;
             document.querySelectorAll('.cut-subject-cb').forEach(cb => {
+                const subId = cb.dataset.subId;
+                const range = document.querySelector(`.cut-subject-range[data-sub-id="${subId}"]`);
+                const label = document.getElementById(`sub-hours-${subId}`);
+                const hours = range ? Number(range.value || 0) : 0;
+
+                if (range) range.disabled = !cb.checked;
+                if (label) label.textContent = `${String(hours).replace('.', ',')}h`;
+
                 if (cb.checked) {
-                    weeklyCut += Number(cb.dataset.hours || 0);
+                    weeklyCut += hours;
                 }
             });
 
@@ -1022,7 +1060,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
 
             const adviceEl = document.getElementById('calc-advice');
             if (weeklyOverload >= 15) {
-                adviceEl.textContent = `En toda la ESO (1º–4º) con ${weeklyOverload}h/semana entre deberes y exámenes, quitar asignaturas sin aporte y frenar los días de 3 exámenes mejora la calidad de vida de todo el alumnado.`;
+                adviceEl.textContent = `En toda la ESO (1º–4º) con ${weeklyOverload}h/semana entre deberes y exámenes, regular y quitar asignaturas sin aporte (${formattedCut}h/sem) y frenar los días de 3 exámenes mejora la calidad de vida de todo el alumnado.`;
             } else {
                 adviceEl.textContent = `Eliminar las asignaturas marcadas libera ${formattedCut}h cada semana en toda la ESO (1º a 4º) para mejorar horarios y evitar encadenar trabajos y deberes.`;
             }
@@ -1377,6 +1415,10 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
 
             document.querySelectorAll('.cut-subject-cb').forEach(cb => {
                 cb.addEventListener('change', refreshCalculator);
+            });
+
+            document.querySelectorAll('.cut-subject-range').forEach(range => {
+                range.addEventListener('input', refreshCalculator);
             });
 
             document.getElementById('range-homework').addEventListener('input', refreshCalculator);
