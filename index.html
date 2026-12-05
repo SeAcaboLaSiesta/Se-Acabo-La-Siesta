@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Se acabó la siesta — Sindicato de Estudiantes de la ESO</title>
+    <link rel="icon" type="image/png" href="./SALS512x512.png">
     <!-- Tailwind CSS para diseño adaptable y componentes -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SDK oficial de Supabase v2 para votos y comentarios persistentes -->
@@ -169,7 +170,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
                     <span>APOYOS: <strong id="nav-total-votes" class="text-sm text-[#FF5500]">0</strong></span>
                 </div>
-                <div class="hidden sm:flex rounded-full bg-[#FACC15] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#2563EB] items-center gap-1.5">
+                <div class="flex rounded-full bg-[#FACC15] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#2563EB] items-center gap-1.5">
                     <span>VISITAS: <strong id="nav-total-visits-count" class="text-sm text-[#111827]">0</strong></span>
                 </div>
             </div>
@@ -456,7 +457,7 @@
                     </div>
                 </div>
 
-                <!-- Vista previa del carnet (sin referencias a 5°C / 5º) -->
+                <!-- Vista previa del carnet -->
                 <div class="lg:col-span-6">
                     <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#8B5CF6] text-[#F4F1EA] border-[3px] border-[#111827] p-6 shadow-[7px_7px_0px_#FF5500] space-y-5">
                         <div class="flex items-start justify-between gap-3 border-b-2 border-[#F4F1EA]/25 pb-4">
@@ -681,29 +682,61 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         // =====================================================================
         async function updateVisitCounter() {
             const visitEl = document.getElementById('nav-total-visits-count');
-            if (!sb || !visitEl) return;
+            if (!visitEl) return;
+
+            const LOCAL_VISITS_KEY = 'siesta_local_visits_v1';
+            let fallbackTotal = Number(localStorage.getItem(LOCAL_VISITS_KEY) || 0);
 
             try {
-                const { data } = await sb
+                if (!sb) throw new Error('Supabase no inicializado');
+
+                let { data, error } = await sb
                     .from('visitas_web')
                     .select('total')
                     .eq('id', 'principal')
-                    .single();
+                    .maybeSingle();
 
-                let current = Number(data?.total || 0);
+                if (error) throw error;
+
+                if (!data) {
+                    const inserted = await sb
+                        .from('visitas_web')
+                        .insert({ id: 'principal', total: 0 })
+                        .select('total')
+                        .single();
+                    if (inserted.error) throw inserted.error;
+                    data = inserted.data;
+                }
+
+                let current = Number(data?.total ?? 0);
                 const alreadyCounted = sessionStorage.getItem('siesta_visit_counted');
 
                 if (!alreadyCounted) {
-                    current += 1;
-                    sessionStorage.setItem('siesta_visit_counted', '1');
-                    await sb
+                    const nextTotal = current + 1;
+                    const { data: updated, error: updateError } = await sb
                         .from('visitas_web')
-                        .update({ total: current })
-                        .eq('id', 'principal');
+                        .update({ total: nextTotal })
+                        .eq('id', 'principal')
+                        .select('total')
+                        .single();
+
+                    if (updateError) throw updateError;
+
+                    sessionStorage.setItem('siesta_visit_counted', '1');
+                    current = Number(updated?.total ?? nextTotal);
                 }
 
+                localStorage.setItem(LOCAL_VISITS_KEY, String(current));
                 visitEl.textContent = current.toLocaleString('es-ES');
-            } catch (_) {}
+            } catch (err) {
+                console.error('Error en contador de visitas:', err);
+                if (!sessionStorage.getItem('siesta_visit_counted')) {
+                    fallbackTotal += 1;
+                    sessionStorage.setItem('siesta_visit_counted', '1');
+                    localStorage.setItem(LOCAL_VISITS_KEY, String(fallbackTotal));
+                }
+                visitEl.textContent = fallbackTotal.toLocaleString('es-ES');
+            }
         }
 
         // =====================================================================
@@ -1100,7 +1133,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         }
 
         // =====================================================================
-        // CARNET DIGITAL DE AFILIADO/A ESO Y EXPORTACIÓN A PNG (SIN 5°C / 5º)
+        // CARNET DIGITAL DE AFILIADO/A ESO Y EXPORTACIÓN A PNG
         // =====================================================================
         let idCardCode = 'ESO-2026-8419';
 
