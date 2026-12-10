@@ -2,10 +2,13 @@
 <html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0B0D12">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Se acabó la siesta — Sindicato de Estudiantes de la ESO</title>
     <link rel="icon" type="image/png" href="./SALS512x512.png">
-    <!-- Tailwind CSS para diseño responsivo y componentes -->
+    <!-- Tailwind CSS para diseño responsivo mobile-first y componentes -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SDK oficial de Supabase v2 para votos y comentarios -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -39,12 +42,46 @@
         }
     </script>
     <style>
+        :root {
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             background-color: #0B0D12;
             color: #F4F1EA;
             background-image: radial-gradient(rgba(244, 241, 234, 0.08) 1.25px, transparent 1.25px);
             background-size: 24px 24px;
-            overflow-x: hidden;
+            padding-bottom: calc(5.25rem + var(--safe-bottom));
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                padding-bottom: 0px;
+            }
+        }
+
+        /* Compensación de anclas por barra superior y barra inferior móvil */
+        section[id] {
+            scroll-margin-top: 6.25rem;
+        }
+
+        /* Evitar zoom automático en iOS/Android al enfocar campos (font-size >= 16px en móvil) */
+        @media (max-width: 639px) {
+            input[type="text"],
+            input[type="search"],
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
         }
 
         .soft-box {
@@ -54,20 +91,36 @@
             transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .shadow-blaze { box-shadow: 7px 7px 0px #FF5500; }
-        .shadow-cobalt { box-shadow: 7px 7px 0px #2563EB; }
-        .shadow-solar { box-shadow: 7px 7px 0px #FACC15; }
-        .shadow-mint { box-shadow: 7px 7px 0px #10B981; }
-        .shadow-violet { box-shadow: 7px 7px 0px #8B5CF6; }
+        /* Sombras brutalistas adaptadas en móvil (4px) para evitar desbordamientos en 360px y 7px en sm+ */
+        .shadow-blaze { box-shadow: 4px 4px 0px #FF5500; }
+        .shadow-cobalt { box-shadow: 4px 4px 0px #2563EB; }
+        .shadow-solar { box-shadow: 4px 4px 0px #FACC15; }
+        .shadow-mint { box-shadow: 4px 4px 0px #10B981; }
+        .shadow-violet { box-shadow: 4px 4px 0px #8B5CF6; }
+
+        @media (min-width: 640px) {
+            .shadow-blaze { box-shadow: 7px 7px 0px #FF5500; }
+            .shadow-cobalt { box-shadow: 7px 7px 0px #2563EB; }
+            .shadow-solar { box-shadow: 7px 7px 0px #FACC15; }
+            .shadow-mint { box-shadow: 7px 7px 0px #10B981; }
+            .shadow-violet { box-shadow: 7px 7px 0px #8B5CF6; }
+        }
 
         .pop-btn {
             border: 3px solid #111827;
-            box-shadow: 4px 4px 0px #111827;
+            box-shadow: 3px 3px 0px #111827;
+            min-height: 44px;
+            touch-action: manipulation;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
         }
-        .pop-btn:hover:not(:disabled) {
-            transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0px #111827;
+        @media (min-width: 640px) {
+            .pop-btn {
+                box-shadow: 4px 4px 0px #111827;
+            }
+            .pop-btn:hover:not(:disabled) {
+                transform: translate(-2px, -2px);
+                box-shadow: 6px 6px 0px #111827;
+            }
         }
         .pop-btn:active:not(:disabled) {
             transform: translate(2px, 2px);
@@ -76,16 +129,55 @@
 
         .pop-btn-dark {
             border: 3px solid #F4F1EA;
-            box-shadow: 4px 4px 0px #FF5500;
+            box-shadow: 3px 3px 0px #FF5500;
+            min-height: 44px;
+            touch-action: manipulation;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
         }
-        .pop-btn-dark:hover:not(:disabled) {
-            transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0px #FACC15;
+        @media (min-width: 640px) {
+            .pop-btn-dark {
+                box-shadow: 4px 4px 0px #FF5500;
+            }
+            .pop-btn-dark:hover:not(:disabled) {
+                transform: translate(-2px, -2px);
+                box-shadow: 6px 6px 0px #FACC15;
+            }
         }
         .pop-btn-dark:active:not(:disabled) {
             transform: translate(2px, 2px);
             box-shadow: 1px 1px 0px #FF5500;
+        }
+
+        /* Sliders táctiles grandes de 24px para dedo */
+        input[type="range"] {
+            height: 28px;
+            background: transparent;
+            touch-action: pan-y;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            border: 2.5px solid #111827;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            border: 2.5px solid #111827;
+            cursor: pointer;
+        }
+
+        /* Ocultar barra de scroll en pestañas horizontales deslizables */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         @keyframes marquee-scroll {
@@ -102,23 +194,37 @@
         }
 
         /* Estilos limpios para la renderización del contenido Word (.docx) */
-        .docx-rendered-content h1 { font-size: 1.5rem; font-weight: 800; margin: 1rem 0 0.5rem; color: #111827; }
-        .docx-rendered-content h2 { font-size: 1.25rem; font-weight: 800; margin: 0.9rem 0 0.45rem; color: #111827; }
-        .docx-rendered-content h3 { font-size: 1.08rem; font-weight: 700; margin: 0.8rem 0 0.4rem; color: #111827; }
-        .docx-rendered-content p { margin-bottom: 0.75rem; line-height: 1.65; color: #1F2937; }
-        .docx-rendered-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
-        .docx-rendered-content ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
-        .docx-rendered-content li { margin-bottom: 0.3rem; }
-        .docx-rendered-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; }
-        .docx-rendered-content th, .docx-rendered-content td { border: 1.5px solid #111827; padding: 0.5rem 0.65rem; text-align: left; }
+        .docx-rendered-content {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        .docx-rendered-content h1 { font-size: 1.35rem; font-weight: 800; margin: 1rem 0 0.5rem; color: #111827; }
+        .docx-rendered-content h2 { font-size: 1.15rem; font-weight: 800; margin: 0.9rem 0 0.45rem; color: #111827; }
+        .docx-rendered-content h3 { font-size: 1.02rem; font-weight: 700; margin: 0.8rem 0 0.4rem; color: #111827; }
+        .docx-rendered-content p { margin-bottom: 0.75rem; line-height: 1.65; color: #1F2937; font-size: 0.94rem; }
+        .docx-rendered-content ul { list-style-type: disc; padding-left: 1.35rem; margin-bottom: 0.75rem; }
+        .docx-rendered-content ol { list-style-type: decimal; padding-left: 1.35rem; margin-bottom: 0.75rem; }
+        .docx-rendered-content li { margin-bottom: 0.3rem; font-size: 0.94rem; }
+        .docx-rendered-content table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.82rem; }
+        .docx-rendered-content th, .docx-rendered-content td { border: 1.5px solid #111827; padding: 0.45rem 0.6rem; text-align: left; }
         .docx-rendered-content th { background-color: #FACC15; font-weight: 800; }
         .docx-rendered-content strong { font-weight: 800; color: #111827; }
+
+        /* Barra inferior fija tipo app móvil con safe-area */
+        .mobile-bottom-bar {
+            padding-bottom: calc(0.45rem + var(--safe-bottom));
+        }
+
+        /* Sheet inferior para cajón móvil y modales */
+        .mobile-sheet-safe {
+            padding-bottom: calc(1.25rem + var(--safe-bottom));
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-[#FF5500] selection:text-white">
 
-    <!-- Notificación flotante no bloqueante -->
-    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-[#F4F1EA] text-[#111827] px-5 py-3.5 text-sm font-extrabold border-[3px] border-[#111827] shadow-[5px_5px_0px_#FF5500]"></div>
+    <!-- Notificación flotante no bloqueante adaptada sobre barra inferior en móvil -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-24 lg:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 hidden sm:max-w-sm rounded-2xl bg-[#F4F1EA] text-[#111827] px-4 py-3 text-xs sm:text-sm font-extrabold border-[3px] border-[#111827] shadow-[4px_4px_0px_#FF5500]"></div>
 
     <!-- Definición SVG del oso perezoso con máscara de hacker -->
     <svg class="hidden" aria-hidden="true">
@@ -148,19 +254,20 @@
         </symbol>
     </svg>
 
-    <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR (SIN BOTÓN 404 NI SELECTOR DE IDIOMA) -->
-    <header class="sticky top-0 z-40 bg-[#0B0D12]/95 backdrop-blur-md border-b-[3px] border-[#FF5500]">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <a href="#inicio" onclick="navigateToView('home', '#inicio')" class="flex items-center gap-3 min-w-0 group">
-                <div class="w-12 h-12 rounded-2xl bg-[#FACC15] border-[3px] border-[#F4F1EA] flex items-center justify-center shrink-0 shadow-[3px_3px_0px_#FF5500] group-hover:rotate-[-4deg] transition-transform">
-                    <svg class="w-10 h-10"><use href="#sloth-hacker-logo"></use></svg>
+    <!-- 1. BARRA DE NAVEGACIÓN SUPERIOR COMPACTA EN MÓVIL -->
+    <header class="sticky top-0 z-40 bg-[#0B0D12]/95 backdrop-blur-md border-b-[3px] border-[#FF5500]" style="padding-top: var(--safe-top);">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+            <a href="#inicio" onclick="navigateToView('home', '#inicio')" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#FACC15] border-[2.5px] sm:border-[3px] border-[#F4F1EA] flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#FF5500] sm:shadow-[3px_3px_0px_#FF5500] group-hover:rotate-[-4deg] transition-transform">
+                    <svg class="w-8 h-8 sm:w-10 sm:h-10"><use href="#sloth-hacker-logo"></use></svg>
                 </div>
-                <div class="truncate">
-                    <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight leading-none text-[#F4F1EA]">Se acabó la siesta</span>
-                    <span class="inline-block font-mono text-[11px] font-bold bg-[#FF5500] text-[#111827] px-2 py-0.5 rounded-full mt-1">SINDICATO ESO · 1º–4º</span>
+                <div class="min-w-0">
+                    <span class="block font-display font-extrabold text-sm sm:text-lg tracking-tight leading-tight text-[#F4F1EA] truncate">Se acabó la siesta</span>
+                    <span class="inline-block font-mono text-[10px] sm:text-[11px] font-bold bg-[#FF5500] text-[#111827] px-2 py-0.5 rounded-full mt-0.5">SINDICATO ESO · 1º–4º</span>
                 </div>
             </a>
 
+            <!-- Navegación de escritorio -->
             <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1.5 text-sm font-bold text-[#F4F1EA]">
                 <a href="#documento-docx" onclick="navigateToView('home', '#documento-docx')" class="px-3 py-1.5 rounded-full hover:bg-[#FACC15] hover:text-[#111827] transition-colors">Documento DOCX</a>
                 <a href="#pliego" onclick="navigateToView('home', '#pliego')" class="px-3 py-1.5 rounded-full hover:bg-[#F4F1EA] hover:text-[#111827] transition-colors">Pliego ESO</a>
@@ -171,31 +278,77 @@
                 <button type="button" onclick="openLegalModal('terms')" class="px-3 py-1.5 rounded-full hover:bg-[#FACC15] hover:text-[#111827] transition-colors">Términos</button>
             </nav>
 
-            <div class="flex items-center gap-2 flex-wrap">
-                <div class="rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#F4F1EA] px-3.5 py-1.5 font-mono text-xs font-bold shadow-[3px_3px_0px_#FF5500] flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
-                    <span>APOYOS:</span>
-                    <strong id="nav-total-votes" class="text-sm text-[#FF5500]">0</strong>
+            <!-- Contador de apoyos + Botón de menú rápido móvil -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="rounded-full bg-[#F4F1EA] text-[#111827] border-[2.5px] sm:border-[3px] border-[#F4F1EA] px-2.5 sm:px-3.5 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs font-bold shadow-[2px_2px_0px_#FF5500] sm:shadow-[3px_3px_0px_#FF5500] flex items-center gap-1.5">
+                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#10B981] animate-pulse"></span>
+                    <span class="hidden xs:inline">APOYOS:</span>
+                    <strong id="nav-total-votes" class="text-xs sm:text-sm text-[#FF5500]">0</strong>
                 </div>
+
+                <button type="button" onclick="toggleMobileDrawer()" aria-label="Abrir menú rápido"
+                    class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#FACC15] text-[#111827] border-[2.5px] border-[#F4F1EA] font-mono text-base font-extrabold flex items-center justify-center shadow-[2px_2px_0px_#FF5500] active:translate-y-0.5">
+                    ☰
+                </button>
             </div>
         </div>
 
         <!-- Cinta animada de consignas -->
-        <div class="bg-[#FF5500] text-[#111827] border-t-[3px] border-[#F4F1EA] py-1.5 overflow-hidden font-mono text-xs font-bold uppercase tracking-wider">
+        <div class="bg-[#FF5500] text-[#111827] border-t-[2.5px] sm:border-t-[3px] border-[#F4F1EA] py-1 sm:py-1.5 overflow-hidden font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider">
             <div class="animate-marquee">
-                <span class="mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
-                <span class="mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
-                <span class="mx-6">📄 DOCUMENTO WORD (.DOCX) OFICIAL PARA EL CONSEJO ESCOLAR</span>
-                <span class="mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM</span>
-                <span class="mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
-                <span class="mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
-                <span class="mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
-                <span class="mx-6">📄 DOCUMENTO WORD (.DOCX) OFICIAL PARA EL CONSEJO ESCOLAR</span>
-                <span class="mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM</span>
-                <span class="mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
+                <span class="mx-4 sm:mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
+                <span class="mx-4 sm:mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
+                <span class="mx-4 sm:mx-6">📄 DOCUMENTO WORD (.DOCX) OFICIAL PARA EL CONSEJO ESCOLAR</span>
+                <span class="mx-4 sm:mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM</span>
+                <span class="mx-4 sm:mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
+                <span class="mx-4 sm:mx-6">🚫 FUERA MÚSICA, PLÁSTICA, ED. FÍSICA, VALORES Y RELIGIÓN</span>
+                <span class="mx-4 sm:mx-6">⏰ MEJORES HORARIOS Y CALIDAD DE VIDA EN LA ESO</span>
+                <span class="mx-4 sm:mx-6">📄 DOCUMENTO WORD (.DOCX) OFICIAL PARA EL CONSEJO ESCOLAR</span>
+                <span class="mx-4 sm:mx-6">📝 FIN A 3 EXÁMENES EL MISMO DÍA · MÁX. 3/SEM</span>
+                <span class="mx-4 sm:mx-6">🦥 1º, 2º, 3º Y 4º DE LA ESO JUNTOS</span>
             </div>
         </div>
     </header>
+
+    <!-- =================================================================== -->
+    <!-- CAJÓN TÁCTIL MÓVIL ("MÁS" / MENÚ RÁPIDO ☰)                         -->
+    <!-- =================================================================== -->
+    <div id="mobile-more-drawer" role="dialog" aria-modal="true" aria-label="Menú rápido móvil" class="fixed inset-0 z-50 hidden lg:hidden bg-black/75 backdrop-blur-sm flex items-end">
+        <div class="soft-box shadow-blaze w-full rounded-t-3xl border-b-0 p-5 mobile-sheet-safe space-y-4">
+            <div class="w-12 h-1.5 bg-[#111827]/25 rounded-full mx-auto"></div>
+            <div class="flex items-center justify-between border-b-2 border-[#111827]/15 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#FACC15] border-2 border-[#111827] flex items-center justify-center">
+                        <svg class="w-7 h-7"><use href="#sloth-hacker-logo"></use></svg>
+                    </div>
+                    <div>
+                        <span class="block font-display font-extrabold text-base text-[#111827] leading-none">Se acabó la siesta</span>
+                        <span class="font-mono text-[10px] font-bold text-[#FF5500] uppercase">Accesos rápidos ESO</span>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMobileDrawer()" class="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#111827] bg-white font-mono text-sm font-extrabold flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="mobileNavSelect('#comentarios')" class="pop-btn rounded-2xl bg-[#FF5500] text-white p-3.5 text-left flex flex-col justify-between">
+                    <span class="text-lg">💬</span>
+                    <span class="font-display font-extrabold text-sm mt-1">Comentarios</span>
+                </button>
+                <button type="button" onclick="mobileNavSelect('#guia')" class="pop-btn rounded-2xl bg-[#10B981] text-[#111827] p-3.5 text-left flex flex-col justify-between">
+                    <span class="text-lg">⚖️</span>
+                    <span class="font-display font-extrabold text-sm mt-1">Guía y Huelga</span>
+                </button>
+                <button type="button" onclick="closeMobileDrawer(); openLegalModal('terms')" class="pop-btn rounded-2xl bg-[#FACC15] text-[#111827] p-3.5 text-left flex flex-col justify-between">
+                    <span class="text-lg">📜</span>
+                    <span class="font-display font-extrabold text-sm mt-1">Términos y Uso</span>
+                </button>
+                <button type="button" onclick="closeMobileDrawer(); openCookieSettingsModal()" class="pop-btn rounded-2xl bg-white text-[#111827] p-3.5 text-left flex flex-col justify-between">
+                    <span class="text-lg">🍪</span>
+                    <span class="font-display font-extrabold text-sm mt-1">Cookies</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- VISTA PRINCIPAL DE LA APLICACIÓN                                    -->
@@ -203,192 +356,132 @@
     <main id="main-app-view">
 
         <!-- 2. BLOQUE HÉROE INICIAL -->
-        <section id="inicio" class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-8">
-            <div class="space-y-6">
-                <div class="inline-flex items-center gap-2 rounded-full bg-[#FACC15] text-[#111827] border-[3px] border-[#F4F1EA] px-4 py-1.5 font-mono text-xs font-bold uppercase shadow-[4px_4px_0px_#FF5500]">
+        <section id="inicio" class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-6 sm:pb-8">
+            <div class="space-y-5 sm:space-y-6">
+                <div class="inline-flex items-center gap-2 rounded-full bg-[#FACC15] text-[#111827] border-[2.5px] sm:border-[3px] border-[#F4F1EA] px-3.5 sm:px-4 py-1.5 font-mono text-[11px] sm:text-xs font-bold uppercase shadow-[3px_3px_0px_#FF5500] sm:shadow-[4px_4px_0px_#FF5500]">
                     <span>✊ SINDICATO ESTUDIANTIL DE TODA LA ESO · 1º A 4º</span>
                 </div>
 
-                <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.04] text-[#F4F1EA]">
-                    SE ACABÓ <span class="inline-block bg-[#FF5500] text-[#111827] px-3.5 py-0.5 rounded-2xl border-[3px] border-[#F4F1EA] rotate-[-1.5deg] shadow-[4px_4px_0px_#FACC15]">LA SIESTA</span>
+                <h1 class="font-display text-3xl xs:text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06] text-[#F4F1EA]">
+                    SE ACABÓ <span class="inline-block bg-[#FF5500] text-[#111827] px-3 sm:px-3.5 py-0.5 rounded-2xl border-[2.5px] sm:border-[3px] border-[#F4F1EA] rotate-[-1.5deg] shadow-[3px_3px_0px_#FACC15] sm:shadow-[4px_4px_0px_#FACC15]">LA SIESTA</span>
                 </h1>
 
-                <p class="text-base sm:text-lg text-[#F4F1EA]/90 leading-relaxed font-medium max-w-4xl">
+                <p class="text-[15px] sm:text-lg text-[#F4F1EA]/90 leading-relaxed font-medium max-w-4xl">
                     En toda la <strong class="text-[#F4F1EA]">ESO (1º a 4º)</strong> sobran las asignaturas que no aportan nada o que son adoctrinamiento —como <strong class="text-[#FACC15]">Música</strong>, <strong class="text-[#FACC15]">Plástica</strong>, <strong class="text-[#FACC15]">Educación Física</strong>, <strong class="text-[#FACC15]">Valores</strong> y <strong class="text-[#FACC15]">Religión</strong>—. Queremos quitar esas horas, mejorar los horarios y ganar calidad de vida: no podemos estar un día entero haciendo deberes, saltando de trabajo en trabajo o examinándonos de <strong class="text-[#FF5500]">3 exámenes en un mismo día</strong>.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3.5 pt-1">
-                    <a href="#documento-docx" class="pop-btn-dark rounded-full bg-[#10B981] text-[#111827] px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide">
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                    <a href="#documento-docx" class="pop-btn-dark rounded-full bg-[#10B981] text-[#111827] px-5 sm:px-6 py-3 text-center text-xs sm:text-sm font-extrabold uppercase tracking-wide flex items-center justify-center">
                         Ver y Descargar DOCX ↓
                     </a>
-                    <a href="#pliego" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide">
+                    <a href="#pliego" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-5 sm:px-6 py-3 text-center text-xs sm:text-sm font-extrabold uppercase tracking-wide flex items-center justify-center">
                         Votar propuestas (16)
                     </a>
-                    <a href="#calculadora" class="pop-btn-dark rounded-full bg-[#FACC15] text-[#111827] px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide">
+                    <a href="#calculadora" class="pop-btn-dark rounded-full bg-[#FACC15] text-[#111827] px-5 sm:px-6 py-3 text-center text-xs sm:text-sm font-extrabold uppercase tracking-wide flex items-center justify-center">
                         Calcular horas de la ESO
                     </a>
                 </div>
             </div>
         </section>
 
-        <!-- 2B. VISOR INTEGRADO DE ./documento.docx Y DESCARGA DIRECTA -->
-        <section id="documento-docx" class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-            <div class="soft-box shadow-blaze rounded-3xl p-6 sm:p-8 space-y-6">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-[#111827]/15 pb-5">
-                    <div class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-block rounded-full bg-[#2563EB] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
-                                📝 Documento Word (.DOCX) · Centros Educativos
-                            </span>
-                            <span id="docx-source-badge" class="inline-block rounded-full bg-[#111827] text-[#10B981] px-3 py-1 font-mono text-[11px] font-bold">
-                                ./documento.docx
-                            </span>
-                        </div>
-                        <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">
-                            Documento Word (.DOCX) Oficial del Proyecto
-                        </h2>
-                        <p class="text-sm sm:text-base text-[#111827]/85 font-medium max-w-3xl">
-                            Descarga o consulta directamente el archivo <strong>./documento.docx</strong> ubicado en este repositorio.
-                        </p>
-                    </div>
+        <!-- 2B. VISOR DIRECTO DE ./documento.docx Y DESCARGA LIMPIA -->
+        <section id="documento-docx" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div class="soft-box shadow-blaze rounded-3xl p-4 sm:p-8 space-y-4 sm:space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b-2 border-[#111827]/15 pb-4">
+                    <h2 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+                        Documento Word (.DOCX) Oficial
+                    </h2>
 
-                    <div class="flex flex-wrap items-center gap-3 shrink-0">
-                        <a id="btn-download-mandato" href="./documento.docx" download="documento.docx" onclick="notifyDocxDownload()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2.5 text-xs sm:text-sm font-extrabold uppercase inline-flex items-center gap-1.5">
-                            ⬇️ Descargar documento.docx
-                        </a>
-                        <a href="./documento.docx" target="_blank" rel="noopener noreferrer" class="pop-btn rounded-full bg-[#2563EB] text-white px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase inline-flex items-center gap-1.5">
-                            ↗ Abrir en pestaña nueva
-                        </a>
-                        <button type="button" onclick="toggleTextTranscript()" class="rounded-full border-2 border-[#111827] bg-white/80 px-3.5 py-2 text-xs font-mono font-bold text-[#111827] hover:bg-[#111827] hover:text-[#FACC15] transition-colors">
-                            📝 Ver texto de referencia
-                        </button>
-                    </div>
+                    <a href="./documento.docx" download="documento.docx" onclick="notifyDocxDownload()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2.5 text-xs sm:text-sm font-extrabold uppercase inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
+                        Descargar documento.docx
+                    </a>
                 </div>
 
                 <!-- Vista previa renderizada de ./documento.docx -->
-                <div id="docx-viewer-container" class="rounded-2xl bg-white border-[3px] border-[#111827] overflow-hidden shadow-[5px_5px_0px_#111827]">
-                    <div class="bg-[#111827] text-[#F4F1EA] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2563EB]">
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#FF5500]"></span>
-                            <span class="w-3 h-3 rounded-full bg-[#FACC15]"></span>
-                            <span class="w-3 h-3 rounded-full bg-[#10B981]"></span>
-                            <span class="font-mono text-xs font-bold text-[#FACC15] ml-2">
-                                ./documento.docx
-                            </span>
-                        </div>
-                        <a href="./documento.docx" download="documento.docx" onclick="notifyDocxDownload()" class="font-mono text-[11px] font-bold text-[#10B981] hover:underline">
-                            Descargar archivo →
-                        </a>
+                <div id="docx-viewer-container" class="rounded-2xl bg-white border-[3px] border-[#111827] overflow-hidden shadow-[4px_4px_0px_#111827] sm:shadow-[5px_5px_0px_#111827]">
+                    <div class="bg-[#111827] text-[#F4F1EA] px-3.5 sm:px-4 py-2.5 flex items-center gap-2 border-b-2 border-[#2563EB]">
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FF5500]"></span>
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#FACC15]"></span>
+                        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#10B981]"></span>
+                        <span class="font-mono text-xs font-bold text-[#FACC15] ml-1.5">documento.docx</span>
                     </div>
 
-                    <div id="docx-preview-body" class="p-6 sm:p-8 min-h-[260px] max-h-[620px] overflow-y-auto bg-white text-[#111827]">
-                        <div id="docx-status-placeholder" class="flex flex-col items-center justify-center text-center py-10 px-4 space-y-3">
-                            <div class="w-16 h-16 rounded-2xl bg-[#2563EB]/15 border-2 border-[#111827] flex items-center justify-center text-3xl">
-                                📄
-                            </div>
-                            <h3 class="font-display text-lg font-extrabold text-[#111827]">Cargando vista previa de ./documento.docx...</h3>
-                            <p class="text-sm text-[#111827]/75 max-w-md">
-                                Si la vista previa no puede mostrarse en este entorno, puedes descargar o abrir <strong>./documento.docx</strong> directamente con los botones superiores.
+                    <div id="docx-preview-body" class="p-4 sm:p-8 min-h-[200px] max-h-[55vh] sm:max-h-[620px] overflow-y-auto overscroll-contain bg-white text-[#111827]">
+                        <div id="docx-status-placeholder" class="flex flex-col items-center justify-center text-center py-8 px-3 space-y-2">
+                            <p class="text-sm font-bold text-[#111827]/75">
+                                Cargando documento.docx...
                             </p>
                         </div>
                         <div id="docx-rendered-html" class="docx-rendered-content hidden max-w-3xl mx-auto"></div>
                     </div>
                 </div>
-
-                <!-- Transcripción opcional en texto plano -->
-                <div id="mandato-preview-box" class="hidden rounded-2xl bg-white border-[2.5px] border-[#111827] p-5 sm:p-6 space-y-3 shadow-[4px_4px_0px_#111827]">
-                    <div class="flex items-center justify-between gap-2 border-b border-[#111827]/15 pb-2">
-                        <span class="font-mono text-xs font-extrabold uppercase bg-[#111827] text-[#FACC15] px-3 py-1 rounded-full">
-                            SOLICITUD AL CONSEJO ESCOLAR
-                        </span>
-                        <button type="button" onclick="copyMandatoText()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-3.5 py-1 text-xs font-extrabold uppercase">
-                            📋 Copiar texto
-                        </button>
-                    </div>
-                    <pre id="mandato-sheet-content" class="whitespace-pre-wrap font-mono text-xs sm:text-sm text-[#111827] leading-relaxed">AL CONSEJO ESCOLAR Y DIRECCIÓN DEL CENTRO
-
-Asunto: Solicitud de inclusión en el orden del día y propuesta de modificación de las normas internas del centro para limitar el número máximo de exámenes parciales de evaluación por semana
-
-Desde la iniciativa Se Acabó La Siesta (https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/), se presenta ante la Dirección y el Consejo Escolar de este centro la siguiente solicitud y, como mejor proceda,
-
-Las normas internas de organización, funcionamiento y convivencia regulan la vida académica y organizativa del centro y pueden modificarse mediante propuesta ante el Consejo Escolar para su debate y aprobación. Dado que acumular todos los exámenes en una misma semana genera problemas claros —obliga a repartir poco tiempo entre varias materias, dificulta asimilar contenidos, dispara el estrés y reduce el rendimiento por saturación—, limitar a tres los exámenes parciales de evaluación por semana es una medida razonable para repartir mejor la carga.
-
-SOLICITA AL CONSEJO ESCOLAR:
-1. Que la Dirección incluya esta propuesta en el orden del día de la próxima sesión ordinaria del Consejo Escolar, respetando los plazos establecidos en las normas del centro.
-2. Que se debata y, en su caso, se apruebe la incorporación de un apartado en el capítulo de evaluación u organización académica de las normas internas del centro con el siguiente texto:
-«Con el fin de evitar los problemas que causa acumular exámenes en una misma semana y favorecer una mejor organización del estudio, se fija un límite máximo de tres (3) exámenes parciales de evaluación de la materia por semana por grupo, procurando, siempre que sea posible, no programar más de uno al día.
-No computan dentro de este límite los exámenes de recuperación, las pruebas de materias pendientes de cursos anteriores, las evaluaciones iniciales ni los controles o tests breves formativos que no puntúen o no tengan peso como parcial de evaluación.
-Para facilitar su aplicación, se dispondrá de un calendario compartido por grupo donde el profesorado anotará con antelación las fechas de las pruebas, teniendo prioridad las registradas en primer lugar.»
-
-Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
-(Este proyecto es un sindicato de estudiantes de la ESO, no una organización ni una entidad vinculada a ningún partido o movimiento político).</pre>
-                </div>
             </div>
         </section>
 
         <!-- 3. PLIEGO REIVINDICATIVO DE 16 PUNTOS -->
-        <section id="pliego" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-7">
-            <div class="soft-box shadow-cobalt rounded-3xl p-6 sm:p-8 space-y-6">
+        <section id="pliego" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+            <div class="soft-box shadow-cobalt rounded-3xl p-4 sm:p-8 space-y-5 sm:space-y-6">
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold uppercase">
                                 📋 Tabla Reivindicativa Oficial
                             </span>
                             <span id="supabase-vote-status" class="inline-flex items-center gap-1.5 rounded-full bg-[#111827] text-[#FACC15] px-3 py-1 font-mono text-[11px] font-bold">
                                 Conectando...
                             </span>
                         </div>
-                        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Pliego de 16 Puntos de la ESO</h2>
-                        <p class="text-sm text-[#111827]/80 font-medium">
+                        <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Pliego de 16 Puntos de la ESO</h2>
+                        <p class="text-xs sm:text-sm text-[#111827]/80 font-medium">
                             Marca las propuestas que apoyas (máximo 1 voto por propuesta y dispositivo). Todos los contadores empiezan en 0 real.
                         </p>
                     </div>
 
                     <div class="w-full lg:w-80">
                         <label for="search-input" class="sr-only">Buscar propuesta</label>
-                        <input id="search-input" type="text" placeholder="Buscar (ej. religión, exámenes, deberes)..."
-                            class="w-full rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#111827] px-4 py-2.5 text-sm font-bold placeholder:text-[#111827]/55 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                        <input id="search-input" type="search" placeholder="Buscar (ej. religión, exámenes, deberes)..."
+                            class="w-full min-h-[44px] rounded-full bg-[#F4F1EA] text-[#111827] border-[3px] border-[#111827] px-4 py-2 text-sm font-bold placeholder:text-[#111827]/55 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
                     </div>
                 </div>
 
-                <div id="category-tabs" class="flex flex-wrap gap-2"></div>
-                <div id="proposals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                <!-- Pestañas de categorías deslizables horizontalmente en móvil -->
+                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1"></div>
+                <div id="proposals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
             </div>
         </section>
 
         <!-- 4. CALCULADORA INTERACTIVA PARA TODA LA ESO -->
-        <section id="calculadora" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-            <div class="soft-box shadow-solar rounded-3xl p-6 sm:p-8 space-y-7">
+        <section id="calculadora" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+            <div class="soft-box shadow-solar rounded-3xl p-4 sm:p-8 space-y-6 sm:space-y-7">
                 <div class="space-y-1">
-                    <span class="inline-block rounded-full bg-[#FACC15] text-[#111827] border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    <span class="inline-block rounded-full bg-[#FACC15] text-[#111827] border-2 border-[#111827] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold uppercase">
                         ⏱️ Simulador Inclusivo · 1º a 4º de la ESO
                     </span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Calculadora de Horas y Carga en la ESO</h2>
-                    <p class="text-sm sm:text-base text-[#111827]/80 max-w-3xl font-medium">
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Calculadora de Horas y Carga en la ESO</h2>
+                    <p class="text-xs sm:text-base text-[#111827]/80 max-w-3xl font-medium">
                         Calcula el impacto para toda la ESO (1º–4º ESO) regulando las horas semanales de cada materia (incluyendo lengua propia como catalán, gallego, euskera o valenciano según tu comunidad) y ajustando deberes, trabajos y preparación de exámenes.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <div class="lg:col-span-7 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+                    <div class="lg:col-span-7 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-4 sm:p-6 space-y-5">
                         <div>
                             <span class="block font-mono text-xs font-bold uppercase mb-2 text-[#111827]">Etapa de aplicación</span>
-                            <div class="inline-flex items-center gap-2 rounded-2xl border-[2.5px] border-[#111827] bg-[#FF5500] text-white px-4 py-2 font-extrabold text-sm shadow-[3px_3px_0px_#111827]">
+                            <div class="inline-flex items-center gap-2 rounded-2xl border-[2.5px] border-[#111827] bg-[#FF5500] text-white px-3.5 py-2 font-extrabold text-xs sm:text-sm shadow-[3px_3px_0px_#111827]">
                                 <span>Toda la ESO · 1º, 2º, 3º y 4º ESO</span>
                             </div>
                         </div>
 
                         <div class="space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="block font-mono text-xs font-bold uppercase text-[#111827]">Regula las horas de cada materia (h/sem)</span>
-                                <span id="label-cut-subjects" class="font-mono text-xs font-extrabold text-[#FF5500]">10 h/sem</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="block font-mono text-[11px] sm:text-xs font-bold uppercase text-[#111827]">Regula las horas de cada materia (h/sem)</span>
+                                <span id="label-cut-subjects" class="font-mono text-xs font-extrabold text-[#FF5500] shrink-0">10 h/sem</span>
                             </div>
                             <div id="subjects-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="musica" checked>
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5" data-sub-id="musica" checked>
                                             <span>Música</span>
                                         </label>
                                         <span id="sub-hours-musica" class="font-mono text-[#FF5500]">2h</span>
@@ -396,10 +489,10 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                                     <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="musica" min="0.5" max="5" step="0.5" value="2">
                                 </div>
 
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="plastica" checked>
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5" data-sub-id="plastica" checked>
                                             <span>Plástica</span>
                                         </label>
                                         <span id="sub-hours-plastica" class="font-mono text-[#FF5500]">3h</span>
@@ -407,10 +500,10 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                                     <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="plastica" min="0.5" max="5" step="0.5" value="3">
                                 </div>
 
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="ef" checked>
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5" data-sub-id="ef" checked>
                                             <span>Educación Física</span>
                                         </label>
                                         <span id="sub-hours-ef" class="font-mono text-[#FF5500]">2h</span>
@@ -418,10 +511,10 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                                     <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="ef" min="0.5" max="5" step="0.5" value="2">
                                 </div>
 
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="valores" checked>
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5" data-sub-id="valores" checked>
                                             <span>Valores</span>
                                         </label>
                                         <span id="sub-hours-valores" class="font-mono text-[#FF5500]">1,5h</span>
@@ -429,10 +522,10 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                                     <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="valores" min="0.5" max="5" step="0.5" value="1.5">
                                 </div>
 
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4" data-sub-id="religion" checked>
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5" data-sub-id="religion" checked>
                                             <span>Religión</span>
                                         </label>
                                         <span id="sub-hours-religion" class="font-mono text-[#FF5500]">1,5h</span>
@@ -440,10 +533,10 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                                     <input type="range" class="cut-subject-range w-full accent-[#FF5500] cursor-pointer" data-sub-id="religion" min="0.5" max="5" step="0.5" value="1.5">
                                 </div>
 
-                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-2">
-                                    <div class="flex items-center justify-between text-xs font-extrabold gap-2">
-                                        <label class="flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-4 h-4 shrink-0" data-sub-id="lengua">
+                                <div class="rounded-xl bg-[#F4F1EA] border-2 border-[#111827] p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs font-extrabold gap-2 min-h-[28px]">
+                                        <label class="flex items-center gap-2.5 cursor-pointer">
+                                            <input type="checkbox" class="cut-subject-cb accent-[#FF5500] w-5 h-5 shrink-0" data-sub-id="lengua">
                                             <span>Lengua propia (Cat, Gal, Eus, Val...)</span>
                                         </label>
                                         <span id="sub-hours-lengua" class="font-mono text-[#FF5500] shrink-0">3h</span>
@@ -453,45 +546,45 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                             </div>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between text-sm font-bold text-[#111827]">
+                        <div class="space-y-1">
+                            <div class="flex justify-between gap-2 text-xs sm:text-sm font-bold text-[#111827]">
                                 <label for="range-homework">Deberes y trabajos sueltos a la semana</label>
-                                <span id="label-homework" class="font-mono text-[#2563EB] font-extrabold">9 h/sem</span>
+                                <span id="label-homework" class="font-mono text-[#2563EB] font-extrabold shrink-0">9 h/sem</span>
                             </div>
                             <input id="range-homework" type="range" min="0" max="20" step="1" value="9" class="w-full accent-[#2563EB] cursor-pointer">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between text-sm font-bold text-[#111827]">
+                        <div class="space-y-1">
+                            <div class="flex justify-between gap-2 text-xs sm:text-sm font-bold text-[#111827]">
                                 <label for="range-exams">Estudiar para exámenes acumulados (h/sem)</label>
-                                <span id="label-exams" class="font-mono text-[#8B5CF6] font-extrabold">6 h/sem</span>
+                                <span id="label-exams" class="font-mono text-[#8B5CF6] font-extrabold shrink-0">6 h/sem</span>
                             </div>
                             <input id="range-exams" type="range" min="0" max="18" step="1" value="6" class="w-full accent-[#8B5CF6] cursor-pointer">
                         </div>
                     </div>
 
-                    <div class="lg:col-span-5 rounded-3xl bg-[#111827] text-[#F4F1EA] border-[3px] border-[#111827] p-6 space-y-5 shadow-[6px_6px_0px_#FF5500]">
+                    <div class="lg:col-span-5 rounded-3xl bg-[#111827] text-[#F4F1EA] border-[3px] border-[#111827] p-5 sm:p-6 space-y-5 shadow-[4px_4px_0px_#FF5500] sm:shadow-[6px_6px_0px_#FF5500]">
                         <div>
                             <span class="font-mono text-xs uppercase text-[#FACC15] font-bold">Resumen Semanal y Anual (35 semanas)</span>
-                            <h3 class="font-display text-2xl font-extrabold mt-1">Toda la ESO (1º–4º ESO)</h3>
+                            <h3 class="font-display text-xl sm:text-2xl font-extrabold mt-1">Toda la ESO (1º–4º ESO)</h3>
                         </div>
 
-                        <div class="space-y-3 font-mono text-sm">
-                            <div class="flex justify-between border-b border-white/15 pb-2">
+                        <div class="space-y-3 font-mono text-xs sm:text-sm">
+                            <div class="flex justify-between gap-2 border-b border-white/15 pb-2">
                                 <span class="text-[#F4F1EA]/80">Horas eliminadas de relleno/semana:</span>
-                                <strong id="calc-weekly-cut" class="text-[#FF5500]">10 h/sem</strong>
+                                <strong id="calc-weekly-cut" class="text-[#FF5500] shrink-0">10 h/sem</strong>
                             </div>
-                            <div class="flex justify-between border-b border-white/15 pb-2">
+                            <div class="flex justify-between gap-2 border-b border-white/15 pb-2">
                                 <span class="text-[#F4F1EA]/80">Deberes + trabajos + exámenes/sem:</span>
-                                <strong id="calc-weekly-overload" class="text-[#FACC15]">15 h/sem</strong>
+                                <strong id="calc-weekly-overload" class="text-[#FACC15] shrink-0">15 h/sem</strong>
                             </div>
-                            <div class="flex justify-between border-b border-white/15 pb-2">
+                            <div class="flex justify-between gap-2 border-b border-white/15 pb-2">
                                 <span class="text-[#F4F1EA]/80">Horas ahorradas al año (solo materias):</span>
-                                <strong id="calc-annual-cut" class="text-[#10B981]">350 h/año</strong>
+                                <strong id="calc-annual-cut" class="text-[#10B981] shrink-0">350 h/año</strong>
                             </div>
-                            <div class="flex justify-between items-baseline pt-1">
+                            <div class="flex justify-between items-baseline gap-2 pt-1">
                                 <span class="text-[#FACC15] font-bold">Alivio total anual estimado:</span>
-                                <strong id="calc-total-relief" class="text-3xl font-extrabold text-[#FACC15]">875 h</strong>
+                                <strong id="calc-total-relief" class="text-2xl sm:text-3xl font-extrabold text-[#FACC15] shrink-0">875 h</strong>
                             </div>
                         </div>
 
@@ -504,30 +597,30 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
         </section>
 
         <!-- 5. GENERADOR DE CARNET DIGITAL DE AFILIADO/A ESO -->
-        <section id="carnet" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-            <div class="soft-box shadow-violet rounded-3xl p-6 sm:p-8 space-y-7">
+        <section id="carnet" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+            <div class="soft-box shadow-violet rounded-3xl p-4 sm:p-8 space-y-6 sm:space-y-7">
                 <div class="space-y-1">
-                    <span class="inline-block rounded-full bg-[#8B5CF6] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    <span class="inline-block rounded-full bg-[#8B5CF6] text-white border-2 border-[#111827] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold uppercase">
                         🪪 Identificación Sindical
                     </span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Generador de Carnet Digital ESO</h2>
-                    <p class="text-sm sm:text-base text-[#111827]/80 font-medium">
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Generador de Carnet Digital ESO</h2>
+                    <p class="text-xs sm:text-base text-[#111827]/80 font-medium">
                         Personaliza tu carnet con el oso perezoso hacker y descárgalo en PNG.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
                     <div class="lg:col-span-6 space-y-4">
                         <div>
                             <label for="input-card-name" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Nombre o alias</label>
                             <input id="input-card-name" type="text" value="Alex Rivera" maxlength="32"
-                                class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                                class="w-full min-h-[44px] rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="input-card-course" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Curso</label>
-                                <select id="input-card-course" class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                                <select id="input-card-course" class="w-full min-h-[44px] rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
                                     <option value="1º ESO">1º ESO</option>
                                     <option value="2º ESO">2º ESO</option>
                                     <option value="3º ESO" selected>3º ESO</option>
@@ -537,54 +630,54 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                             <div>
                                 <label for="input-card-province" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Provincia</label>
                                 <input id="input-card-province" type="text" value="Madrid" maxlength="28"
-                                    class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                                    class="w-full min-h-[44px] rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
                             </div>
                         </div>
 
                         <div>
                             <label for="input-card-school" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Instituto</label>
                             <input id="input-card-school" type="text" value="IES Villanueva del Jarama" maxlength="44"
-                                class="w-full rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+                                class="w-full min-h-[44px] rounded-2xl bg-[#F4F1EA] text-[#111827] border-[2.5px] border-[#111827] px-4 py-2.5 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]">
                         </div>
 
-                        <div class="pt-2 flex flex-wrap gap-3">
-                            <button type="button" onclick="downloadIdCardPng()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-6 py-3 text-sm font-extrabold uppercase">
+                        <div class="pt-2 flex flex-col sm:flex-row flex-wrap gap-3">
+                            <button type="button" onclick="downloadIdCardPng()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-6 py-3 text-xs sm:text-sm font-extrabold uppercase flex items-center justify-center">
                                 ⬇️ Descargar Carnet PNG
                             </button>
-                            <button type="button" onclick="regenerateCardId()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-3 text-xs font-extrabold uppercase">
+                            <button type="button" onclick="regenerateCardId()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-3 text-xs font-extrabold uppercase flex items-center justify-center">
                                 🔄 Nuevo Código
                             </button>
                         </div>
                     </div>
 
                     <div class="lg:col-span-6">
-                        <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#8B5CF6] text-[#F4F1EA] border-[3px] border-[#111827] p-6 shadow-[7px_7px_0px_#FF5500] space-y-5">
-                            <div class="flex items-start justify-between gap-3 border-b-2 border-[#F4F1EA]/25 pb-4">
-                                <div class="flex items-center gap-3.5">
-                                    <div class="w-16 h-16 rounded-2xl bg-[#FACC15] border-[2.5px] border-[#111827] flex items-center justify-center shrink-0">
-                                        <svg class="w-14 h-14"><use href="#sloth-hacker-logo"></use></svg>
+                        <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#1E1B4B] to-[#8B5CF6] text-[#F4F1EA] border-[3px] border-[#111827] p-4 sm:p-6 shadow-[4px_4px_0px_#FF5500] sm:shadow-[7px_7px_0px_#FF5500] space-y-4 sm:space-y-5">
+                            <div class="flex items-start justify-between gap-2.5 border-b-2 border-[#F4F1EA]/25 pb-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FACC15] border-[2.5px] border-[#111827] flex items-center justify-center shrink-0">
+                                        <svg class="w-12 h-12 sm:w-14 sm:h-14"><use href="#sloth-hacker-logo"></use></svg>
                                     </div>
-                                    <div>
-                                        <span class="font-mono text-[11px] uppercase bg-[#FACC15] text-[#111827] font-bold px-2.5 py-0.5 rounded-full">Carnet Oficial ESO</span>
-                                        <h3 class="font-display text-xl font-extrabold mt-1 leading-none">Se acabó la siesta</h3>
-                                        <p class="font-mono text-xs text-[#F4F1EA]/85 mt-1">ID: <span id="card-preview-code">ESO-2026-8419</span></p>
+                                    <div class="min-w-0">
+                                        <span class="font-mono text-[10px] sm:text-[11px] uppercase bg-[#FACC15] text-[#111827] font-bold px-2.5 py-0.5 rounded-full">Carnet Oficial ESO</span>
+                                        <h3 class="font-display text-lg sm:text-xl font-extrabold mt-1 leading-none truncate">Se acabó la siesta</h3>
+                                        <p class="font-mono text-[11px] sm:text-xs text-[#F4F1EA]/85 mt-1">ID: <span id="card-preview-code">ESO-2026-8419</span></p>
                                     </div>
                                 </div>
-                                <span id="card-preview-course" class="rounded-full bg-[#FF5500] border-2 border-[#F4F1EA] text-white font-mono text-xs font-bold px-3 py-1">3º ESO</span>
+                                <span id="card-preview-course" class="rounded-full bg-[#FF5500] border-2 border-[#F4F1EA] text-white font-mono text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 shrink-0">3º ESO</span>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 text-sm">
                                 <div class="rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
                                     <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Estudiante</span>
-                                    <strong id="card-preview-name" class="text-base font-extrabold">Alex Rivera</strong>
+                                    <strong id="card-preview-name" class="text-sm sm:text-base font-extrabold break-words">Alex Rivera</strong>
                                 </div>
                                 <div class="rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
                                     <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Provincia</span>
-                                    <strong id="card-preview-province" class="text-base font-extrabold">Madrid</strong>
+                                    <strong id="card-preview-province" class="text-sm sm:text-base font-extrabold break-words">Madrid</strong>
                                 </div>
-                                <div class="col-span-2 rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
+                                <div class="xs:col-span-2 rounded-2xl bg-black/35 border border-[#F4F1EA]/15 p-3">
                                     <span class="block font-mono text-[10px] uppercase text-[#FACC15]">Instituto</span>
-                                    <strong id="card-preview-school" class="text-sm font-bold">IES Villanueva del Jarama</strong>
+                                    <strong id="card-preview-school" class="text-xs sm:text-sm font-bold break-words">IES Villanueva del Jarama</strong>
                                 </div>
                             </div>
                         </div>
@@ -595,38 +688,38 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
         </section>
 
         <!-- 6. TABLÓN DE COMENTARIOS CONECTADO A SUPABASE -->
-        <section id="comentarios" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-            <div class="soft-box shadow-blaze rounded-3xl p-6 sm:p-8 space-y-7">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <section id="comentarios" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+            <div class="soft-box shadow-blaze rounded-3xl p-4 sm:p-8 space-y-6 sm:space-y-7">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-block rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                            <span class="inline-block rounded-full bg-[#FF5500] text-white border-2 border-[#111827] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold uppercase">
                                 💬 Voz del Alumnado
                             </span>
                             <span id="comments-status-text" class="inline-block rounded-full bg-[#111827] text-[#10B981] px-3 py-1 font-mono text-[11px] font-bold">
                                 Sincronizando...
                             </span>
                         </div>
-                        <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Tablón de Comentarios ESO</h2>
+                        <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Tablón de Comentarios ESO</h2>
                     </div>
                     <button type="button" onclick="fetchComments()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 font-mono text-xs font-extrabold uppercase self-start sm:self-auto">
                         🔄 Recargar mensajes
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <form id="comment-form" class="lg:col-span-5 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-5 space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+                    <form id="comment-form" class="lg:col-span-5 rounded-2xl bg-white/75 border-[3px] border-[#111827] p-4 sm:p-5 space-y-4">
                         <h3 class="font-display text-lg font-extrabold text-[#111827]">Deja tu mensaje en el tablón</h3>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label for="comment-alias" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Alias (opcional)</label>
                                 <input id="comment-alias" type="text" maxlength="32" placeholder="Anónimo/a ESO"
-                                    class="w-full rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                                    class="w-full min-h-[44px] rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
                             </div>
                             <div>
                                 <label for="comment-course" class="block font-mono text-xs font-bold uppercase mb-1 text-[#111827]">Curso</label>
-                                <select id="comment-course" class="w-full rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
+                                <select id="comment-course" class="w-full min-h-[44px] rounded-xl bg-[#F4F1EA] text-[#111827] border-2 border-[#111827] px-3.5 py-2 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5500]">
                                     <option value="1º ESO">1º ESO</option>
                                     <option value="2º ESO">2º ESO</option>
                                     <option value="3º ESO" selected>3º ESO</option>
@@ -649,47 +742,47 @@ Se Acabó La Siesta https://seacabolasiesta.github.io/Se-Acabo-La-Siesta/
                         </button>
                     </form>
 
-                    <div id="comments-feed" class="lg:col-span-7 space-y-3.5 max-h-[480px] overflow-y-auto pr-1"></div>
+                    <div id="comments-feed" class="lg:col-span-7 space-y-3.5 max-h-[460px] overflow-y-auto overscroll-contain pr-0.5"></div>
                 </div>
             </div>
         </section>
 
         <!-- 7. GUÍA DE ASAMBLEA Y HUELGA EN LA ESO + OCTAVILLAS COPIABLES -->
-        <section id="guia" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 pb-16">
-            <div class="soft-box shadow-mint rounded-3xl p-6 sm:p-8 space-y-7">
+        <section id="guia" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-12 sm:pb-16">
+            <div class="soft-box shadow-mint rounded-3xl p-4 sm:p-8 space-y-6 sm:space-y-7">
                 <div class="space-y-1">
-                    <span class="inline-block rounded-full bg-[#10B981] text-[#111827] border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-bold uppercase">
+                    <span class="inline-block rounded-full bg-[#10B981] text-[#111827] border-2 border-[#111827] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold uppercase">
                         ⚖️ Organización en el Instituto
                     </span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Guía de Asamblea y Huelga en la ESO</h2>
-                    <p class="text-sm sm:text-base text-[#111827]/85 max-w-3xl font-medium">
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827]">Guía de Asamblea y Huelga en la ESO</h2>
+                    <p class="text-xs sm:text-base text-[#111827]/85 max-w-3xl font-medium">
                         A partir de 3º de la ESO, el artículo 8 de la LODE ampara las decisiones colectivas de inasistencia a clase cuando se comunican adecuadamente (en 1º y 2º se recomienda coordinar con familias y delegados).
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    <div class="rounded-2xl bg-[#2563EB]/10 border-[2.5px] border-[#111827] p-5 space-y-2">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <div class="rounded-2xl bg-[#2563EB]/10 border-[2.5px] border-[#111827] p-4 sm:p-5 space-y-2">
                         <span class="inline-block font-mono text-xs font-bold bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full">PASO 01</span>
                         <h3 class="font-display text-lg font-extrabold text-[#111827]">Asamblea por Cursos</h3>
                         <p class="text-sm text-[#111827]/85">Reúne a estudiantes de 1º a 4º de la ESO para poner en común el exceso de deberes, trabajos y días de 3 exámenes.</p>
                     </div>
-                    <div class="rounded-2xl bg-[#FACC15]/35 border-[2.5px] border-[#111827] p-5 space-y-2">
+                    <div class="rounded-2xl bg-[#FACC15]/35 border-[2.5px] border-[#111827] p-4 sm:p-5 space-y-2">
                         <span class="inline-block font-mono text-xs font-bold bg-[#FACC15] text-[#111827] border border-[#111827] px-2.5 py-0.5 rounded-full">PASO 02</span>
                         <h3 class="font-display text-lg font-extrabold text-[#111827]">Comunicación y Tramos</h3>
                         <p class="text-sm text-[#111827]/85">Organiza la convocatoria con antelación respetando los cauces previstos en 3º y 4º de la ESO y el acompañamiento familiar en 1º y 2º.</p>
                     </div>
-                    <div class="rounded-2xl bg-[#10B981]/15 border-[2.5px] border-[#111827] p-5 space-y-2">
+                    <div class="rounded-2xl bg-[#10B981]/15 border-[2.5px] border-[#111827] p-4 sm:p-5 space-y-2">
                         <span class="inline-block font-mono text-xs font-bold bg-[#10B981] text-[#111827] border border-[#111827] px-2.5 py-0.5 rounded-full">PASO 03</span>
                         <h3 class="font-display text-lg font-extrabold text-[#111827]">Difusión Clara</h3>
                         <p class="text-sm text-[#111827]/85">Comparte las octavillas para explicar por qué pedimos quitar asignaturas sin aporte o de adoctrinamiento y mejorar la calidad de vida.</p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-5 space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-4 sm:p-5 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-display font-extrabold text-base text-[#111827]">📢 Octavilla para Grupos de Clase</h3>
-                            <button type="button" onclick="copyTextById('flyer-1')" class="pop-btn rounded-full bg-[#FF5500] text-white px-3.5 py-1 font-mono text-xs font-bold">
+                            <h3 class="font-display font-extrabold text-sm sm:text-base text-[#111827]">📢 Octavilla para Grupos de Clase</h3>
+                            <button type="button" onclick="copyTextById('flyer-1')" class="pop-btn rounded-full bg-[#FF5500] text-white px-3.5 py-1 font-mono text-xs font-bold shrink-0">
                                 Copiar
                             </button>
                         </div>
@@ -702,10 +795,10 @@ Pedimos:
 ¡Vota el pliego y descarga tu carnet ESO!</pre>
                     </div>
 
-                    <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-5 space-y-3">
+                    <div class="rounded-2xl bg-white/75 border-[2.5px] border-[#111827] p-4 sm:p-5 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-display font-extrabold text-base text-[#111827]">📝 Convocatoria de Asamblea Estudiantil</h3>
-                            <button type="button" onclick="copyTextById('flyer-2')" class="pop-btn rounded-full bg-[#8B5CF6] text-white px-3.5 py-1 font-mono text-xs font-bold">
+                            <h3 class="font-display font-extrabold text-sm sm:text-base text-[#111827]">📝 Convocatoria de Asamblea Estudiantil</h3>
+                            <button type="button" onclick="copyTextById('flyer-2')" class="pop-btn rounded-full bg-[#8B5CF6] text-white px-3.5 py-1 font-mono text-xs font-bold shrink-0">
                                 Copiar
                             </button>
                         </div>
@@ -720,16 +813,16 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
     <!-- =================================================================== -->
     <!-- VISTA DE ERROR 404 (SOLO VISIBLE AL ACCEDER A RUTA INEXISTENTE)   -->
     <!-- =================================================================== -->
-    <section id="error-404-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-        <div class="soft-box shadow-blaze rounded-3xl p-8 sm:p-12 text-center space-y-6">
-            <div class="inline-flex items-center gap-2 rounded-full bg-[#111827] text-[#FACC15] border-[3px] border-[#111827] px-5 py-2 font-mono text-xs font-extrabold uppercase shadow-[4px_4px_0px_#FF5500]">
+    <section id="error-404-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-24">
+        <div class="soft-box shadow-blaze rounded-3xl p-6 sm:p-12 text-center space-y-6">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-[#111827] text-[#FACC15] border-[3px] border-[#111827] px-4 py-1.5 font-mono text-[11px] sm:text-xs font-extrabold uppercase shadow-[3px_3px_0px_#FF5500] sm:shadow-[4px_4px_0px_#FF5500]">
                 <span>ERROR 404 · RUTA NO ENCONTRADA</span>
-                <span id="error-404-path" class="text-[#FF5500]">/404</span>
+                <span id="error-404-path" class="text-[#FF5500] break-all">/404</span>
             </div>
 
             <div class="flex flex-col items-center justify-center gap-4">
-                <div class="w-24 h-24 rounded-3xl bg-[#FACC15] border-[3.5px] border-[#111827] flex items-center justify-center shadow-[6px_6px_0px_#FF5500] rotate-[-4deg]">
-                    <svg class="w-20 h-20"><use href="#sloth-hacker-logo"></use></svg>
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#FACC15] border-[3.5px] border-[#111827] flex items-center justify-center shadow-[4px_4px_0px_#FF5500] sm:shadow-[6px_6px_0px_#FF5500] rotate-[-4deg]">
+                    <svg class="w-16 h-16 sm:w-20 sm:h-20"><use href="#sloth-hacker-logo"></use></svg>
                 </div>
                 <h1 class="font-display text-6xl sm:text-8xl font-extrabold tracking-tight text-[#111827] leading-none">
                     4<span class="text-[#FF5500]">0</span>4
@@ -737,7 +830,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
             </div>
 
             <div class="space-y-2 max-w-xl mx-auto">
-                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#111827]">
+                <h2 class="font-display text-xl sm:text-3xl font-extrabold text-[#111827]">
                     Esta ruta o subenlace no existe
                 </h2>
                 <p class="text-sm sm:text-base text-[#111827]/80 font-medium">
@@ -745,7 +838,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2">
                 <button type="button" onclick="navigateToView('home', '#inicio')" class="pop-btn rounded-full bg-[#FF5500] text-white px-7 py-3.5 text-sm font-extrabold uppercase">
                     Volver al inicio
                 </button>
@@ -759,10 +852,10 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
     <!-- =================================================================== -->
     <!-- PIE DE PÁGINA CON ENLACES LEGALES Y COOKIES                         -->
     <!-- =================================================================== -->
-    <footer class="bg-[#0B0D12] text-[#F4F1EA] border-t-[3px] border-[#FF5500] py-10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
-                <div class="flex items-center gap-3.5">
+    <footer class="bg-[#0B0D12] text-[#F4F1EA] border-t-[3px] border-[#FF5500] py-8 sm:py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 text-center sm:text-left">
+                <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-[#FACC15] border-[3px] border-[#F4F1EA] flex items-center justify-center shrink-0">
                         <svg class="w-10 h-10"><use href="#sloth-hacker-logo"></use></svg>
                     </div>
@@ -771,22 +864,22 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                         <p class="font-mono text-xs text-[#F4F1EA]/75">1º a 4º de la ESO · Mejores horarios, menos relleno y calidad de vida</p>
                     </div>
                 </div>
-                <a href="#inicio" onclick="navigateToView('home', '#inicio')" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase">
+                <a href="#inicio" onclick="navigateToView('home', '#inicio')" class="pop-btn-dark rounded-full bg-[#FF5500] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase inline-flex items-center justify-center">
                     Volver arriba ↑
                 </a>
             </div>
 
-            <div class="border-t border-[#F4F1EA]/15 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-[#F4F1EA]/80">
-                <div class="flex flex-wrap items-center justify-center gap-4">
-                    <button type="button" onclick="openLegalModal('terms')" class="hover:text-[#FACC15] underline underline-offset-4 transition-colors">
+            <div class="border-t border-[#F4F1EA]/15 pt-5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-[#F4F1EA]/80 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                    <button type="button" onclick="openLegalModal('terms')" class="min-h-[36px] hover:text-[#FACC15] underline underline-offset-4 transition-colors">
                         Términos y Condiciones de Uso
                     </button>
-                    <span>·</span>
-                    <button type="button" onclick="openLegalModal('privacy')" class="hover:text-[#FACC15] underline underline-offset-4 transition-colors">
+                    <span class="hidden sm:inline">·</span>
+                    <button type="button" onclick="openLegalModal('privacy')" class="min-h-[36px] hover:text-[#FACC15] underline underline-offset-4 transition-colors">
                         Política de Privacidad y Servicios
                     </button>
-                    <span>·</span>
-                    <button type="button" onclick="openCookieSettingsModal()" class="hover:text-[#10B981] underline underline-offset-4 transition-colors">
+                    <span class="hidden sm:inline">·</span>
+                    <button type="button" onclick="openCookieSettingsModal()" class="min-h-[36px] hover:text-[#10B981] underline underline-offset-4 transition-colors">
                         Política y Configuración de Cookies
                     </button>
                 </div>
@@ -796,9 +889,47 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
     </footer>
 
     <!-- =================================================================== -->
-    <!-- BANNER DE COOKIES INFERIOR                                          -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA TIPO APP MÓVIL (< lg)             -->
     <!-- =================================================================== -->
-    <div id="cookie-banner" role="region" aria-label="Aviso de Cookies" class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-5xl rounded-3xl bg-[#F4F1EA] text-[#111827] border-[3px] border-[#111827] p-5 sm:p-6 shadow-[8px_8px_0px_#FF5500] hidden">
+    <nav aria-label="Barra inferior móvil" class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[#0B0D12]/95 backdrop-blur-md border-t-[3px] border-[#FF5500] px-1.5 pt-1.5 mobile-bottom-bar">
+        <div class="grid grid-cols-6 gap-1 max-w-lg mx-auto">
+            <a href="#inicio" onclick="navigateToView('home', '#inicio')" data-tab-target="#inicio"
+                class="mobile-tab-item min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#F4F1EA] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">🏠</span>
+                <span class="font-mono text-[10px] font-bold">Inicio</span>
+            </a>
+            <a href="#documento-docx" onclick="navigateToView('home', '#documento-docx')" data-tab-target="#documento-docx"
+                class="mobile-tab-item min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#F4F1EA] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">📄</span>
+                <span class="font-mono text-[10px] font-bold">DOCX</span>
+            </a>
+            <a href="#pliego" onclick="navigateToView('home', '#pliego')" data-tab-target="#pliego"
+                class="mobile-tab-item min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#F4F1EA] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">✊</span>
+                <span class="font-mono text-[10px] font-bold">Pliego</span>
+            </a>
+            <a href="#calculadora" onclick="navigateToView('home', '#calculadora')" data-tab-target="#calculadora"
+                class="mobile-tab-item min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#F4F1EA] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">⏱️</span>
+                <span class="font-mono text-[10px] font-bold">Horas</span>
+            </a>
+            <a href="#carnet" onclick="navigateToView('home', '#carnet')" data-tab-target="#carnet"
+                class="mobile-tab-item min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#F4F1EA] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">🪪</span>
+                <span class="font-mono text-[10px] font-bold">Carnet</span>
+            </a>
+            <button type="button" onclick="toggleMobileDrawer()"
+                class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#FACC15] hover:bg-white/10 active:scale-95 transition-all">
+                <span class="text-base leading-none">•••</span>
+                <span class="font-mono text-[10px] font-bold">Más</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- BANNER DE COOKIES INFERIOR (BOTTOM-SHEET EN MÓVIL)                  -->
+    <!-- =================================================================== -->
+    <div id="cookie-banner" role="region" aria-label="Aviso de Cookies" class="fixed bottom-0 sm:bottom-4 left-0 right-0 sm:left-4 sm:right-4 z-50 mx-auto max-w-5xl rounded-t-3xl sm:rounded-3xl bg-[#F4F1EA] text-[#111827] border-[3px] border-b-0 sm:border-b-[3px] border-[#111827] p-5 sm:p-6 mobile-sheet-safe shadow-[0_-6px_0px_#FF5500] sm:shadow-[8px_8px_0px_#FF5500] hidden">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
@@ -810,14 +941,14 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                     <button type="button" onclick="openLegalModal('terms')" class="font-extrabold underline text-[#2563EB]">Términos de Servicio</button>.
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button type="button" onclick="openCookieSettingsModal()" class="pop-btn rounded-full bg-white text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" onclick="openCookieSettingsModal()" class="pop-btn rounded-full bg-white text-[#111827] px-4 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
                     ⚙️ Configurar
                 </button>
-                <button type="button" onclick="rejectNonEssentialCookies()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
+                <button type="button" onclick="rejectNonEssentialCookies()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
                     Rechazar
                 </button>
-                <button type="button" onclick="acceptAllCookies()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2 text-xs font-extrabold uppercase">
+                <button type="button" onclick="acceptAllCookies()" class="col-span-2 pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
                     Aceptar todas
                 </button>
             </div>
@@ -825,52 +956,53 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
     </div>
 
     <!-- =================================================================== -->
-    <!-- MODAL DE CONFIGURACIÓN GRANULAR DE COOKIES                          -->
+    <!-- MODAL DE CONFIGURACIÓN GRANULAR DE COOKIES (BOTTOM-SHEET EN MÓVIL)  -->
     <!-- =================================================================== -->
-    <div id="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-title" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="soft-box shadow-cobalt rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+    <div id="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-title" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="soft-box shadow-cobalt rounded-t-3xl sm:rounded-3xl border-b-0 sm:border-b-[3px] max-w-xl w-full p-5 sm:p-7 mobile-sheet-safe space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-[#111827]/25 rounded-full mx-auto sm:hidden"></div>
             <div class="flex items-start justify-between gap-3 border-b-2 border-[#111827]/15 pb-3">
                 <div>
                     <span class="font-mono text-xs font-bold uppercase text-[#FF5500]">Preferencias de Privacidad</span>
-                    <h3 id="cookie-modal-title" class="font-display text-2xl font-extrabold text-[#111827]">Configuración de Cookies</h3>
+                    <h3 id="cookie-modal-title" class="font-display text-xl sm:text-2xl font-extrabold text-[#111827]">Configuración de Cookies</h3>
                 </div>
-                <button type="button" onclick="closeCookieSettingsModal()" class="rounded-full border-2 border-[#111827] bg-white px-3 py-1 font-mono text-xs font-extrabold hover:bg-[#FF5500] hover:text-white">✕</button>
+                <button type="button" onclick="closeCookieSettingsModal()" class="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#111827] bg-white font-mono text-xs font-extrabold hover:bg-[#FF5500] hover:text-white flex items-center justify-center">✕</button>
             </div>
 
             <div class="space-y-3 text-sm">
-                <div class="rounded-2xl bg-white border-2 border-[#111827] p-4 flex items-start justify-between gap-4">
+                <div class="rounded-2xl bg-white border-2 border-[#111827] p-3.5 sm:p-4 flex items-start justify-between gap-3">
                     <div>
-                        <strong class="block font-extrabold text-[#111827]">1. Cookies Técnicas y Necesarias (Siempre activas)</strong>
+                        <strong class="block font-extrabold text-[#111827] text-xs sm:text-sm">1. Cookies Técnicas y Necesarias (Siempre activas)</strong>
                         <p class="text-xs text-[#111827]/75 mt-1">Imprescindibles para el funcionamiento del sitio, el control de voto único por propuesta y la seguridad de los formularios.</p>
                     </div>
                     <input type="checkbox" checked disabled class="w-5 h-5 accent-[#10B981] mt-1 shrink-0">
                 </div>
 
-                <div class="rounded-2xl bg-white border-2 border-[#111827] p-4 flex items-start justify-between gap-4">
+                <div class="rounded-2xl bg-white border-2 border-[#111827] p-3.5 sm:p-4 flex items-start justify-between gap-3">
                     <div>
-                        <strong class="block font-extrabold text-[#111827]">2. Cookies de Personalización</strong>
+                        <strong class="block font-extrabold text-[#111827] text-xs sm:text-sm">2. Cookies de Personalización</strong>
                         <p class="text-xs text-[#111827]/75 mt-1">Permiten recordar preferencias locales de la interfaz y de tu vista previa de carnet.</p>
                     </div>
                     <input id="cookie-pref-personalization" type="checkbox" checked class="w-5 h-5 accent-[#FF5500] mt-1 shrink-0 cursor-pointer">
                 </div>
 
-                <div class="rounded-2xl bg-white border-2 border-[#111827] p-4 flex items-start justify-between gap-4">
+                <div class="rounded-2xl bg-white border-2 border-[#111827] p-3.5 sm:p-4 flex items-start justify-between gap-3">
                     <div>
-                        <strong class="block font-extrabold text-[#111827]">3. Cookies Analíticas Anónimas</strong>
+                        <strong class="block font-extrabold text-[#111827] text-xs sm:text-sm">3. Cookies Analíticas Anónimas</strong>
                         <p class="text-xs text-[#111827]/75 mt-1">Ayudan a medir de forma agregada qué secciones del pliego y documentos Word (.docx) son más consultados.</p>
                     </div>
                     <input id="cookie-pref-analytics" type="checkbox" class="w-5 h-5 accent-[#2563EB] mt-1 shrink-0 cursor-pointer">
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t-2 border-[#111827]/15">
-                <button type="button" onclick="rejectNonEssentialCookies()" class="pop-btn rounded-full bg-white text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2.5 pt-2 border-t-2 border-[#111827]/15">
+                <button type="button" onclick="rejectNonEssentialCookies()" class="pop-btn rounded-full bg-white text-[#111827] px-4 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
                     Solo necesarias
                 </button>
-                <button type="button" onclick="saveCustomCookiePreferences()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 text-xs font-extrabold uppercase">
-                    Guardar preferencias
+                <button type="button" onclick="saveCustomCookiePreferences()" class="pop-btn rounded-full bg-[#FACC15] text-[#111827] px-4 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
+                    Guardar
                 </button>
-                <button type="button" onclick="acceptAllCookies()" class="pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2 text-xs font-extrabold uppercase">
+                <button type="button" onclick="acceptAllCookies()" class="col-span-2 pop-btn rounded-full bg-[#10B981] text-[#111827] px-5 py-2 text-xs font-extrabold uppercase flex items-center justify-center">
                     Aceptar todas
                 </button>
             </div>
@@ -878,29 +1010,30 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
     </div>
 
     <!-- =================================================================== -->
-    <!-- MODAL DE TÉRMINOS DE SERVICIO Y POLÍTICA DE PRIVACIDAD              -->
+    <!-- MODAL DE TÉRMINOS DE SERVICIO Y PRIVACIDAD (BOTTOM-SHEET EN MÓVIL)  -->
     <!-- =================================================================== -->
-    <div id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="soft-box shadow-solar rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-5 max-h-[88vh] flex flex-col">
-            <div class="flex items-start justify-between gap-3 border-b-2 border-[#111827]/15 pb-3 shrink-0">
-                <div>
-                    <div class="flex gap-2 mb-2">
-                        <button type="button" id="tab-legal-terms" onclick="switchLegalTab('terms')" class="rounded-full border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-extrabold bg-[#FACC15] text-[#111827]">
+    <div id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="soft-box shadow-solar rounded-t-3xl sm:rounded-3xl border-b-0 sm:border-b-[3px] max-w-3xl w-full p-5 sm:p-8 mobile-sheet-safe space-y-4 sm:space-y-5 max-h-[88vh] flex flex-col">
+            <div class="w-12 h-1.5 bg-[#111827]/25 rounded-full mx-auto sm:hidden shrink-0"></div>
+            <div class="flex items-start justify-between gap-2.5 border-b-2 border-[#111827]/15 pb-3 shrink-0">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button type="button" id="tab-legal-terms" onclick="switchLegalTab('terms')" class="min-h-[38px] rounded-full border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-extrabold bg-[#FACC15] text-[#111827]">
                             Términos y Condiciones
                         </button>
-                        <button type="button" id="tab-legal-privacy" onclick="switchLegalTab('privacy')" class="rounded-full border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-extrabold bg-white text-[#111827]">
-                            Política de Privacidad y Servicios
+                        <button type="button" id="tab-legal-privacy" onclick="switchLegalTab('privacy')" class="min-h-[38px] rounded-full border-2 border-[#111827] px-3.5 py-1 font-mono text-xs font-extrabold bg-white text-[#111827]">
+                            Privacidad y Servicios
                         </button>
                     </div>
-                    <h3 id="legal-modal-title" class="font-display text-2xl font-extrabold text-[#111827]">Términos y Condiciones de Uso</h3>
+                    <h3 id="legal-modal-title" class="font-display text-lg sm:text-2xl font-extrabold text-[#111827]">Términos y Condiciones de Uso</h3>
                 </div>
-                <button type="button" onclick="closeLegalModal()" class="rounded-full border-2 border-[#111827] bg-white px-3 py-1 font-mono text-xs font-extrabold hover:bg-[#FF5500] hover:text-white">✕</button>
+                <button type="button" onclick="closeLegalModal()" class="min-w-[44px] min-h-[44px] rounded-full border-2 border-[#111827] bg-white font-mono text-xs font-extrabold hover:bg-[#FF5500] hover:text-white flex items-center justify-center shrink-0">✕</button>
             </div>
 
-            <div id="legal-modal-body" class="overflow-y-auto pr-2 space-y-4 text-sm text-[#111827]/90 leading-relaxed font-medium"></div>
+            <div id="legal-modal-body" class="overflow-y-auto overscroll-contain pr-1 space-y-3.5 text-xs sm:text-sm text-[#111827]/90 leading-relaxed font-medium"></div>
 
             <div class="pt-3 border-t-2 border-[#111827]/15 flex justify-end shrink-0">
-                <button type="button" onclick="closeLegalModal()" class="pop-btn rounded-full bg-[#111827] text-[#FACC15] px-6 py-2.5 text-xs font-extrabold uppercase">
+                <button type="button" onclick="closeLegalModal()" class="w-full sm:w-auto pop-btn rounded-full bg-[#111827] text-[#FACC15] px-6 py-2.5 text-xs font-extrabold uppercase flex items-center justify-center">
                     Entendido y cerrar
                 </button>
             </div>
@@ -909,6 +1042,33 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
 
     <script>
         // =====================================================================
+        // MENÚ TÁCTIL INFERIOR Y CAJÓN "MÁS" PARA MÓVILES
+        // =====================================================================
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobile-more-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function closeMobileDrawer() {
+            document.getElementById('mobile-more-drawer').classList.add('hidden');
+        }
+
+        function mobileNavSelect(hashTarget) {
+            closeMobileDrawer();
+            navigateToView('home', hashTarget);
+        }
+
+        function updateActiveMobileTab(hash) {
+            const items = document.querySelectorAll('.mobile-tab-item');
+            items.forEach(item => {
+                const isMatch = item.dataset.tabTarget === hash;
+                item.classList.toggle('bg-[#FF5500]', isMatch);
+                item.classList.toggle('text-white', isMatch);
+                item.classList.toggle('text-[#F4F1EA]', !isMatch);
+            });
+        }
+
+        // =====================================================================
         // VISTA PREVIA Y DESCARGA DIRECTA DE ./documento.docx EN GITHUB
         // =====================================================================
         const DEFAULT_DOCX_PATH = './documento.docx';
@@ -916,7 +1076,6 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         async function loadAndRenderDocx() {
             const placeholderEl = document.getElementById('docx-status-placeholder');
             const renderedEl = document.getElementById('docx-rendered-html');
-            const sourceBadge = document.getElementById('docx-source-badge');
 
             try {
                 const response = await fetch(DEFAULT_DOCX_PATH, { cache: 'no-store' });
@@ -930,35 +1089,22 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                     renderedEl.innerHTML = result.value || '<p class="text-sm text-[#111827]/70">Documento Word sin contenido de texto visible.</p>';
                     placeholderEl.classList.add('hidden');
                     renderedEl.classList.remove('hidden');
-                    if (sourceBadge) sourceBadge.textContent = './documento.docx · LISTO';
                 }
             } catch (err) {
                 if (renderedEl) renderedEl.classList.add('hidden');
                 if (placeholderEl) {
                     placeholderEl.classList.remove('hidden');
                     placeholderEl.innerHTML = `
-                        <div class="w-16 h-16 rounded-2xl bg-[#10B981]/20 border-2 border-[#111827] flex items-center justify-center text-3xl">📄</div>
-                        <h3 class="font-display text-lg font-extrabold text-[#111827]">Archivo ./documento.docx disponible para descarga</h3>
-                        <p class="text-sm text-[#111827]/75 max-w-md">
-                            Pulsa el botón <strong>«Descargar documento.docx»</strong> o <strong>«Abrir en pestaña nueva»</strong> para obtener el archivo directamente desde el repositorio.
+                        <p class="text-sm font-medium text-[#111827]/80">
+                            Pulsa <strong>Descargar documento.docx</strong> para descargar el archivo.
                         </p>
                     `;
                 }
-                if (sourceBadge) sourceBadge.textContent = './documento.docx';
             }
         }
 
         function notifyDocxDownload() {
             showToast('Descargando documento.docx...');
-        }
-
-        function toggleTextTranscript() {
-            document.getElementById('mandato-preview-box').classList.toggle('hidden');
-        }
-
-        function copyMandatoText() {
-            const el = document.getElementById('mandato-sheet-content');
-            if (el) fallbackCopyText(el.textContent);
         }
 
         function copyTextById(id) {
@@ -985,7 +1131,7 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
         // =====================================================================
         const VALID_HASH_SECTIONS = ['#inicio', '#documento-docx', '#pliego', '#calculadora', '#carnet', '#comentarios', '#guia'];
 
-        function getBasePathPrefix() {
+        const INITIAL_APP_ROOT_PATH = (() => {
             const pathname = window.location.pathname || '/';
             if (pathname.endsWith('/index.html')) {
                 return pathname.slice(0, -'index.html'.length);
@@ -993,8 +1139,28 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
             if (pathname.endsWith('/')) {
                 return pathname;
             }
-            const lastSlash = pathname.lastIndexOf('/');
-            return lastSlash >= 0 ? pathname.slice(0, lastSlash + 1) : '/';
+            return pathname + '/';
+        })();
+
+        function isUnknownSubpath(pathname) {
+            const normalized = pathname || '/';
+            const initialWithoutTrailingSlash = INITIAL_APP_ROOT_PATH.length > 1
+                ? INITIAL_APP_ROOT_PATH.slice(0, -1)
+                : '/';
+
+            if (
+                normalized === INITIAL_APP_ROOT_PATH ||
+                normalized === initialWithoutTrailingSlash ||
+                normalized === INITIAL_APP_ROOT_PATH + 'index.html'
+            ) {
+                return false;
+            }
+
+            if (window.location.protocol === 'file:') {
+                return false;
+            }
+
+            return true;
         }
 
         function navigateToView(view, targetRoute) {
@@ -1012,25 +1178,27 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
             view404.classList.add('hidden');
             homeView.classList.remove('hidden');
 
-            const basePrefix = getBasePathPrefix();
-            if (window.location.pathname !== basePrefix && window.location.pathname !== basePrefix + 'index.html') {
+            if (isUnknownSubpath(window.location.pathname)) {
                 try {
-                    window.history.replaceState(null, '', basePrefix + (targetRoute && targetRoute.startsWith('#') ? targetRoute : ''));
+                    window.history.replaceState(null, '', INITIAL_APP_ROOT_PATH + (targetRoute && targetRoute.startsWith('#') ? targetRoute : ''));
                 } catch (_) {}
             }
 
             if (targetRoute && targetRoute.startsWith('#')) {
+                updateActiveMobileTab(targetRoute);
                 const section = document.querySelector(targetRoute);
                 if (section) {
                     section.scrollIntoView({ behavior: 'smooth' });
                     return;
                 }
             }
+            updateActiveMobileTab('#inicio');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function evaluateCurrentRoute() {
-            const hash = window.location.hash || '';
+            const rawHash = window.location.hash || '';
+            const hash = rawHash.split('?')[0];
             const pathname = window.location.pathname || '/';
 
             if (hash && hash !== '#' && !VALID_HASH_SECTIONS.includes(hash)) {
@@ -1038,16 +1206,22 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                 return;
             }
 
-            // Detectar subrutas inexistentes bajo el directorio de la aplicación
-            const segments = pathname.split('/').filter(Boolean);
-            const lastSegment = segments.length > 0 ? segments[segments.length - 1] : '';
-            if (lastSegment && lastSegment !== 'index.html' && !lastSegment.includes('.')) {
+            if (isUnknownSubpath(pathname)) {
                 navigateToView('404', pathname);
                 return;
             }
 
+            document.getElementById('error-404-view').classList.add('hidden');
+            document.getElementById('main-app-view').classList.remove('hidden');
+
             if (VALID_HASH_SECTIONS.includes(hash)) {
-                navigateToView('home', hash);
+                updateActiveMobileTab(hash);
+                const section = document.querySelector(hash);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
+            } else {
+                updateActiveMobileTab('#inicio');
             }
         }
 
@@ -1439,8 +1613,8 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                 const activeStyle = badgeColors[cat] || 'bg-[#111827] text-[#F4F1EA]';
                 return `
                     <button type="button" onclick="selectCategory('${escapeHtml(cat)}')"
-                        class="rounded-full border-[2.5px] border-[#111827] px-4 py-1.5 text-xs sm:text-sm font-extrabold transition-all ${
-                            active ? activeStyle + ' shadow-[3px_3px_0px_#111827]' : 'bg-white/75 text-[#111827] hover:bg-[#FACC15]/45'
+                        class="shrink-0 min-h-[40px] rounded-full border-[2.5px] border-[#111827] px-4 py-1.5 text-xs sm:text-sm font-extrabold transition-all ${
+                            active ? activeStyle + ' shadow-[3px_3px_0px_#111827]' : 'bg-white/80 text-[#111827] hover:bg-[#FACC15]/45'
                         }">
                         ${escapeHtml(cat)}
                     </button>
@@ -1486,11 +1660,11 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
             };
 
             const cardShadows = [
-                'shadow-[5px_5px_0px_#FF5500]',
-                'shadow-[5px_5px_0px_#2563EB]',
-                'shadow-[5px_5px_0px_#FACC15]',
-                'shadow-[5px_5px_0px_#10B981]',
-                'shadow-[5px_5px_0px_#8B5CF6]'
+                'shadow-[4px_4px_0px_#FF5500] sm:shadow-[5px_5px_0px_#FF5500]',
+                'shadow-[4px_4px_0px_#2563EB] sm:shadow-[5px_5px_0px_#2563EB]',
+                'shadow-[4px_4px_0px_#FACC15] sm:shadow-[5px_5px_0px_#FACC15]',
+                'shadow-[4px_4px_0px_#10B981] sm:shadow-[5px_5px_0px_#10B981]',
+                'shadow-[4px_4px_0px_#8B5CF6] sm:shadow-[5px_5px_0px_#8B5CF6]'
             ];
 
             grid.innerHTML = list.map((p, idx) => {
@@ -1501,18 +1675,18 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                 const shadowClass = cardShadows[idx % cardShadows.length];
 
                 return `
-                    <article class="rounded-2xl bg-white/85 text-[#111827] border-[3px] border-[#111827] p-5 flex flex-col justify-between gap-4 ${shadowClass}">
-                        <div class="space-y-2.5">
+                    <article class="rounded-2xl bg-white/90 text-[#111827] border-[3px] border-[#111827] p-4 sm:p-5 flex flex-col justify-between gap-4 ${shadowClass}">
+                        <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-xs font-bold bg-[#111827] text-[#FACC15] px-2.5 py-0.5 rounded-full">
                                     #${String(p.id).padStart(2, '0')}
                                 </span>
-                                <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 ${pillClass}">
+                                <span class="font-mono text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 ${pillClass}">
                                     ${escapeHtml(p.category)}
                                 </span>
                             </div>
-                            <h3 class="font-display text-lg font-extrabold leading-snug text-[#111827]">${escapeHtml(p.title)}</h3>
-                            <p class="text-sm text-[#111827]/80 leading-relaxed font-medium">${escapeHtml(p.desc)}</p>
+                            <h3 class="font-display text-base sm:text-lg font-extrabold leading-snug text-[#111827]">${escapeHtml(p.title)}</h3>
+                            <p class="text-xs sm:text-sm text-[#111827]/80 leading-relaxed font-medium">${escapeHtml(p.desc)}</p>
                         </div>
 
                         <div class="pt-3 border-t-2 border-[#111827]/10 flex items-center justify-between gap-2">
@@ -1792,13 +1966,13 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
                 }
 
                 return `
-                    <article class="rounded-2xl bg-white/85 text-[#111827] border-[2.5px] border-[#111827] p-4 shadow-[4px_4px_0px_#111827] space-y-1.5">
+                    <article class="rounded-2xl bg-white/90 text-[#111827] border-[2.5px] border-[#111827] p-4 shadow-[3px_3px_0px_#111827] sm:shadow-[4px_4px_0px_#111827] space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="font-extrabold text-sm text-[#111827]">${alias}</span>
-                                <span class="font-mono text-[11px] font-bold bg-[#FACC15] text-[#111827] border border-[#111827] px-2 py-0.5 rounded-full">${course}</span>
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-extrabold text-sm text-[#111827] truncate">${alias}</span>
+                                <span class="font-mono text-[11px] font-bold bg-[#FACC15] text-[#111827] border border-[#111827] px-2 py-0.5 rounded-full shrink-0">${course}</span>
                             </div>
-                            <span class="font-mono text-[11px] text-[#111827]/60">${escapeHtml(timeLabel)}</span>
+                            <span class="font-mono text-[10px] sm:text-[11px] text-[#111827]/60 shrink-0">${escapeHtml(timeLabel)}</span>
                         </div>
                         <p class="text-sm text-[#111827]/90 leading-relaxed font-medium break-words">${text}</p>
                     </article>
@@ -1893,6 +2067,13 @@ El alumnado convoca asamblea informativa para debatir la sobrecarga de deberes, 
             updateCardPreview();
             initCookieBanner();
             evaluateCurrentRoute();
+
+            // Cerrar cajón móvil al tocar el fondo oscuro
+            document.getElementById('mobile-more-drawer').addEventListener('click', e => {
+                if (e.target.id === 'mobile-more-drawer') {
+                    closeMobileDrawer();
+                }
+            });
 
             document.getElementById('search-input').addEventListener('input', e => {
                 searchTerm = e.target.value;
